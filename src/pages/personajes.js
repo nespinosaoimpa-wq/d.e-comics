@@ -16,6 +16,7 @@ import {
   getClosestJoint,
   moveJoint,
 } from '../services/skeletal-rig.js';
+import { svgIcon, iconBadge, getCharAvatarIcon } from '../components/icons.js';
 
 const SKIN_COLORS = ['#ffdbac', '#f1c27d', '#e0ac69', '#8d5524', '#ffe082', '#f8bbd0', '#c8e6c9'];
 const HAIR_COLORS = ['#ffd500', '#ff007f', '#00baff', '#ff3b3b', '#9c27b0', '#4caf50', '#ff9800', '#1b1c1c', '#ffffff'];
@@ -25,52 +26,52 @@ const CAPE_COLORS = ['#ef4444', '#ffd500', '#3b82f6', '#ec4899', '#8b5cf6', '#10
 const DRAW_COLORS = ['#111111', '#ef4444', '#ff9800', '#ffd500', '#10b981', '#00baff', '#3b82f6', '#8b5cf6', '#ec4899', '#8d5524', '#ffffff'];
 
 const HAIR_STYLES = [
-  { id: 'coletas_rosa', label: 'Coletas', icon: '👧' },
-  { id: 'goku_saiyan', label: 'Pelo Rayo', icon: '💥' },
-  { id: 'corona_oro', label: 'Corona', icon: '👑' },
-  { id: 'anime_spiky', label: 'Pelo Puntas', icon: '👱' },
-  { id: 'gorra_cool', label: 'Gorra', icon: '🧢' },
-  { id: 'ninja_hood', label: 'Capucha Ninja', icon: '🥷' },
-  { id: 'naruto_bandana', label: 'Vincha', icon: '🍃' },
-  { id: 'yugi_anime', label: 'Pelo Estrella', icon: '🎴' },
-  { id: 'saitama_bald', label: 'Sin Pelo', icon: '🦸' },
+  { id: 'coletas_rosa', label: 'Coletas', icon: 'sparkle', color: '#db2777', bg: '#fce7f3' },
+  { id: 'goku_saiyan', label: 'Pelo Rayo', icon: 'bolt', color: '#d97706', bg: '#fef3c7' },
+  { id: 'corona_oro', label: 'Corona', icon: 'crown', color: '#ca8a04', bg: '#fef9c3' },
+  { id: 'anime_spiky', label: 'Pelo Puntas', icon: 'star', color: '#4f46e5', bg: '#eef2ff' },
+  { id: 'gorra_cool', label: 'Gorra', icon: 'hero', color: '#0284c7', bg: '#e0f2fe' },
+  { id: 'ninja_hood', label: 'Capucha', icon: 'mask', color: '#334155', bg: '#f1f5f9' },
+  { id: 'naruto_bandana', label: 'Vincha', icon: 'fire', color: '#ea580c', bg: '#ffedd5' },
+  { id: 'yugi_anime', label: 'Estrella', icon: 'sparkle', color: '#7c3aed', bg: '#ede9fe' },
+  { id: 'saitama_bald', label: 'Clásico', icon: 'smile', color: '#059669', bg: '#d1fae5' },
 ];
 
 const EYE_STYLES = [
-  { id: 'happy_star', label: 'Estrella', icon: '✨' },
-  { id: 'anime', label: 'Grandes', icon: '👀' },
-  { id: 'saiyan_cyan', label: 'Súper Poder', icon: '⚡' },
-  { id: 'hero_mask', label: 'Antifaz', icon: '🥷' },
-  { id: 'sunglasses', label: 'Anteojos', icon: '😎' },
-  { id: 'sharingan_red', label: 'Rojos', icon: '👁️' },
-  { id: 'saitama_derp', label: 'Graciosos', icon: '😮' },
+  { id: 'happy_star', label: 'Estrella', icon: 'star', color: '#db2777', bg: '#fce7f3' },
+  { id: 'anime', label: 'Grandes', icon: 'eye', color: '#0284c7', bg: '#e0f2fe' },
+  { id: 'saiyan_cyan', label: 'Súper Poder', icon: 'bolt', color: '#0891b2', bg: '#cffafe' },
+  { id: 'hero_mask', label: 'Antifaz', icon: 'mask', color: '#4f46e5', bg: '#eef2ff' },
+  { id: 'sunglasses', label: 'Anteojos', icon: 'shield', color: '#1e293b', bg: '#f1f5f9' },
+  { id: 'sharingan_red', label: 'Rojos', icon: 'fire', color: '#dc2626', bg: '#fee2e2' },
+  { id: 'saitama_derp', label: 'Graciosos', icon: 'smile', color: '#d97706', bg: '#fef3c7' },
 ];
 
 const MOUTH_STYLES = [
-  { id: 'smile', label: 'Sonrisa', icon: '😊' },
-  { id: 'grin_teeth', label: '¡Súper Feliz!', icon: '😄' },
-  { id: 'tongue', label: 'Divertida', icon: '😜' },
-  { id: 'angry_grit', label: 'Valiente', icon: '😬' },
+  { id: 'smile', label: 'Sonrisa', icon: 'smile', color: '#059669', bg: '#d1fae5' },
+  { id: 'grin_teeth', label: 'Súper Feliz', icon: 'star', color: '#d97706', bg: '#fef3c7' },
+  { id: 'tongue', label: 'Divertida', icon: 'sparkle', color: '#db2777', bg: '#fce7f3' },
+  { id: 'angry_grit', label: 'Valiente', icon: 'bolt', color: '#dc2626', bg: '#fee2e2' },
 ];
 
 const WEAPONS = [
-  { id: 'none', label: 'Sin Arma', icon: '✋' },
-  { id: 'sword', label: 'Espada', icon: '⚔️' },
-  { id: 'magic_wand', label: 'Varita Mágica', icon: '🪄' },
-  { id: 'laser_sword', label: 'Sable de Luz', icon: '🌟' },
-  { id: 'shield', label: 'Escudo', icon: '🛡️' },
-  { id: 'hammer', label: 'Martillo', icon: '🔨' },
-  { id: 'fire_orb', label: 'Bola de Fuego', icon: '🔥' },
-  { id: 'star_power', label: 'Estrella', icon: '✨' },
+  { id: 'none', label: 'Sin Arma', icon: 'none', color: '#64748b', bg: '#f1f5f9' },
+  { id: 'sword', label: 'Espada', icon: 'sword', color: '#4f46e5', bg: '#eef2ff' },
+  { id: 'magic_wand', label: 'Varita Mágica', icon: 'wand', color: '#db2777', bg: '#fce7f3' },
+  { id: 'laser_sword', label: 'Sable de Luz', icon: 'bolt', color: '#0284c7', bg: '#e0f2fe' },
+  { id: 'shield', label: 'Escudo', icon: 'shield', color: '#2563eb', bg: '#dbeafe' },
+  { id: 'hammer', label: 'Martillo', icon: 'hammer', color: '#ea580c', bg: '#ffedd5' },
+  { id: 'fire_orb', label: 'Bola de Fuego', icon: 'fire', color: '#dc2626', bg: '#fee2e2' },
+  { id: 'star_power', label: 'Estrella', icon: 'star', color: '#ca8a04', bg: '#fef9c3' },
 ];
 
 const AURA_EFFECTS = [
-  { id: 'none', label: 'Sin Poder', icon: '🚫' },
-  { id: 'ki_golden', label: 'Brillo Dorado', icon: '✨' },
-  { id: 'ki_blue', label: 'Energía Azul', icon: '⚡' },
-  { id: 'fire', label: 'Fuego', icon: '🔥' },
-  { id: 'cyber_purple', label: 'Magia Violeta', icon: '🔮' },
-  { id: 'kamehameha', label: 'Rayo Láser', icon: '💥' },
+  { id: 'none', label: 'Sin Poder', icon: 'none', color: '#64748b', bg: '#f1f5f9' },
+  { id: 'ki_golden', label: 'Brillo Dorado', icon: 'star', color: '#ca8a04', bg: '#fef9c3' },
+  { id: 'ki_blue', label: 'Energía Azul', icon: 'bolt', color: '#0284c7', bg: '#e0f2fe' },
+  { id: 'fire', label: 'Fuego', icon: 'fire', color: '#dc2626', bg: '#fee2e2' },
+  { id: 'cyber_purple', label: 'Magia Violeta', icon: 'sparkle', color: '#7c3aed', bg: '#ede9fe' },
+  { id: 'kamehameha', label: 'Rayo Láser', icon: 'shout', color: '#0891b2', bg: '#cffafe' },
 ];
 
 function escapeHTML(str) {
@@ -123,21 +124,24 @@ export function renderPersonajes(navigate) {
 
       <!-- Friendly Title & Big Mode Switch -->
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
-        <div>
-          <h1 class="text-headline" style="color:var(--primary);margin:0;font-size:1.6rem">
-            🦸 Paso 1: Creá tu Personaje
-          </h1>
-          <p style="font-size:0.95rem;color:var(--on-surface-variant);font-weight:700;margin-top:2px">
-            Armalo con partes y poderes, ¡o dibujalo con tu propia imaginación!
-          </p>
+        <div style="display:flex;align-items:center;gap:12px">
+          ${iconBadge('hero', '#4f46e5', '#eef2ff', 46, 24)}
+          <div>
+            <h1 class="text-headline" style="color:var(--on-surface);margin:0;font-size:1.55rem">
+              Paso 1: Creá tu Personaje
+            </h1>
+            <p style="font-size:0.9rem;color:var(--on-surface-variant);font-weight:500;margin-top:2px">
+              Armalo con partes y poderes, ¡o dibujalo con tu propia imaginación!
+            </p>
+          </div>
         </div>
 
         <div class="kid-mode-switch" role="tablist" aria-label="Elegir cómo crear personaje">
           <button class="btn ${charState.mode === 'build' ? 'btn-primary' : 'btn-surface'} squishy" id="mode-build-btn" role="tab" aria-selected="${charState.mode === 'build'}">
-            🧩 Armar con Partes
+            ${svgIcon('puzzle', 18)} Armar con Partes
           </button>
           <button class="btn ${charState.mode === 'draw' ? 'btn-secondary' : 'btn-surface'} squishy" id="mode-draw-btn" role="tab" aria-selected="${charState.mode === 'draw'}">
-            ✏️ Dibujar mi Personaje
+            ${svgIcon('brush', 18)} Dibujar mi Personaje
           </button>
         </div>
       </div>
@@ -148,11 +152,11 @@ export function renderPersonajes(navigate) {
       <!-- Saved Characters Shelf -->
       <section class="studio-card" style="padding:18px 20px">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px">
-          <h2 class="text-title" style="color:var(--on-surface);margin:0;font-size:1.1rem">
-            🎒 Mis Personajes Guardados (${backpack.getCharacters().length})
+          <h2 class="text-title" style="color:var(--on-surface);margin:0;font-size:1.1rem;display:flex;align-items:center;gap:8px">
+            ${svgIcon('backpack', 20)} Mis Personajes Guardados (${backpack.getCharacters().length})
           </h2>
           <button class="btn btn-lime btn-sm squishy" id="go-to-comic-bottom-btn">
-            📖 Paso 2: Hacer mi Historieta →
+            ${svgIcon('comic', 16)} Paso 2: Hacer mi Historieta ${svgIcon('arrowRight', 15)}
           </button>
         </div>
         <div id="backpack-list" style="display:flex;gap:12px;overflow-x:auto;padding:4px 2px 6px">
@@ -191,10 +195,10 @@ function renderBuildMode() {
 
           <!-- 4 Simple Pose Buttons -->
           <div style="margin-top:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
-            <button class="tag squishy" data-pose-preset="stand" style="justify-content:center;font-size:0.75rem">🧍 Normal</button>
-            <button class="tag squishy" data-pose-preset="wave" style="justify-content:center;font-size:0.75rem">👋 Hola</button>
-            <button class="tag squishy" data-pose-preset="run" style="justify-content:center;font-size:0.75rem">🏃 Correr</button>
-            <button class="tag squishy" data-pose-preset="kamehameha" style="justify-content:center;font-size:0.75rem;background:var(--amber-container);border-color:#fde68a;color:#92400e">💥 Poder</button>
+            <button class="tag squishy" data-pose-preset="stand" style="justify-content:center;font-size:0.76rem">Normal</button>
+            <button class="tag squishy" data-pose-preset="wave" style="justify-content:center;font-size:0.76rem">Saludar</button>
+            <button class="tag squishy" data-pose-preset="run" style="justify-content:center;font-size:0.76rem">Correr</button>
+            <button class="tag squishy" data-pose-preset="kamehameha" style="justify-content:center;font-size:0.76rem;background:var(--amber-container);border-color:#fde68a;color:#92400e">${svgIcon('bolt', 14)} Poder</button>
           </div>
         </div>
 
@@ -205,15 +209,15 @@ function renderBuildMode() {
       <div style="flex:1;min-width:300px;display:flex;flex-direction:column;gap:14px">
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
           ${[
-            { id: 'Partes', icon: '🧩', label: 'Partes' },
-            { id: 'Colores', icon: '🎨', label: 'Colores' },
-            { id: 'Capas', icon: '🧣', label: 'Capas' },
-            { id: 'Armas', icon: '⚔️', label: 'Armas y Poder' },
+            { id: 'Partes', icon: 'puzzle', label: 'Partes' },
+            { id: 'Colores', icon: 'palette', label: 'Colores' },
+            { id: 'Capas', icon: 'cape', label: 'Capas' },
+            { id: 'Armas', icon: 'sword', label: 'Armas y Poder' },
           ].map(t => `
             <button class="btn btn-sm ${t.id === charState.activeTab ? 'btn-secondary' : 'btn-surface'} squishy"
                     data-tab-face="${t.id}"
                     style="padding:11px 8px;font-size:0.84rem;white-space:normal;line-height:1.15">
-              <span>${t.icon} ${t.label}</span>
+              ${svgIcon(t.icon, 16)} <span>${t.label}</span>
             </button>
           `).join('')}
         </div>
@@ -238,13 +242,13 @@ function renderDrawMode() {
           <!-- Simple Drawing Toolbar -->
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
             <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <button class="tag squishy ${charState.drawTool === 'brush' ? 'active' : ''}" id="draw-tool-brush">✏️ Pincel</button>
-              <button class="tag squishy ${charState.drawTool === 'eraser' ? 'active' : ''}" id="draw-tool-eraser">🧽 Borrador</button>
-              <button class="tag squishy ${charState.showGuide ? 'active' : ''}" id="draw-toggle-guide">👤 Guía</button>
+              <button class="tag squishy ${charState.drawTool === 'brush' ? 'active' : ''}" id="draw-tool-brush">${svgIcon('brush', 15)} Pincel</button>
+              <button class="tag squishy ${charState.drawTool === 'eraser' ? 'active' : ''}" id="draw-tool-eraser">${svgIcon('eraser', 15)} Borrador</button>
+              <button class="tag squishy ${charState.showGuide ? 'active' : ''}" id="draw-toggle-guide">${svgIcon('guide', 15)} Guía</button>
             </div>
             <div style="display:flex;gap:6px">
-              <button class="tag squishy" id="draw-undo-btn">↩️ Deshacer</button>
-              <button class="tag squishy" id="draw-clear-btn" style="color:var(--error)">🗑️ Borrar</button>
+              <button class="tag squishy" id="draw-undo-btn">${svgIcon('undo', 15)} Deshacer</button>
+              <button class="tag squishy" id="draw-clear-btn" style="color:var(--error)">${svgIcon('trash', 15)} Borrar</button>
             </div>
           </div>
 
@@ -306,26 +310,26 @@ function renderNameRoleAndSave(isDrawMode) {
   return `
     <div class="studio-card" style="padding:16px;display:flex;flex-direction:column;gap:12px">
       <label for="char-name-input" style="font-family:var(--font-display);font-weight:700;font-size:0.88rem;color:var(--on-surface)">
-        🏷️ Nombre de tu personaje
+        Nombre de tu personaje
       </label>
       <input type="text" id="char-name-input" value="${escapeHTML(charState.name)}" placeholder="Ej: Súper Sofía, Dragón Azul..."
              style="width:100%;padding:11px 14px;border:1.5px solid var(--outline-variant);border-radius:14px;font-family:var(--font-display);font-weight:600;font-size:1rem;background:#f8fafc;color:var(--on-surface)"/>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
         <button class="tag squishy ${charState.role === 'hero' ? 'active' : ''}" data-set-role="hero" style="justify-content:center;padding:9px">
-          🦸 Protagonista
+          ${svgIcon('hero', 16)} Protagonista
         </button>
         <button class="tag squishy ${charState.role === 'villain' ? 'active' : ''}" data-set-role="villain" style="justify-content:center;padding:9px">
-          🦹 Antagonista
+          ${svgIcon('villain', 16)} Antagonista
         </button>
       </div>
 
       <button class="btn btn-primary btn-lg squishy" id="save-backpack-btn" style="width:100%">
-        💾 ${isDrawMode ? 'Guardar mi Dibujo' : 'Guardar Personaje'}
+        ${svgIcon('save', 18)} ${isDrawMode ? 'Guardar mi Dibujo' : 'Guardar Personaje'}
       </button>
 
       <button class="btn btn-lime squishy" id="use-in-comic-btn" style="width:100%">
-        📖 Guardar y Hacer Historieta →
+        ${svgIcon('comic', 18)} Guardar y Hacer Historieta ${svgIcon('arrowRight', 16)}
       </button>
     </div>
   `;
@@ -354,11 +358,11 @@ function renderTabContent() {
     return `
       <div style="display:flex;flex-direction:column;gap:16px">
         <div>
-          <div class="kid-section-label">💇 Pelo o Cabeza:</div>
+          <div class="kid-section-label">Pelo o Cabeza</div>
           <div class="kid-option-grid">
             ${HAIR_STYLES.map(h => `
               <button class="kid-card squishy ${h.id === charState.hairStyle ? 'selected' : ''}" data-hair="${h.id}">
-                <span style="font-size:1.8rem">${h.icon}</span>
+                ${iconBadge(h.icon, h.color, h.bg, 40, 20)}
                 <span>${h.label}</span>
               </button>
             `).join('')}
@@ -366,11 +370,11 @@ function renderTabContent() {
         </div>
 
         <div>
-          <div class="kid-section-label">👀 Ojos:</div>
+          <div class="kid-section-label">Ojos</div>
           <div class="kid-option-grid">
             ${EYE_STYLES.map(e => `
               <button class="kid-card squishy ${e.id === charState.eyeStyle ? 'selected' : ''}" data-eye="${e.id}">
-                <span style="font-size:1.8rem">${e.icon}</span>
+                ${iconBadge(e.icon, e.color, e.bg, 40, 20)}
                 <span>${e.label}</span>
               </button>
             `).join('')}
@@ -378,11 +382,11 @@ function renderTabContent() {
         </div>
 
         <div>
-          <div class="kid-section-label">😊 Boca:</div>
+          <div class="kid-section-label">Boca</div>
           <div class="kid-option-grid">
             ${MOUTH_STYLES.map(m => `
               <button class="kid-card squishy ${m.id === charState.mouthStyle ? 'selected' : ''}" data-mouth="${m.id}">
-                <span style="font-size:1.8rem">${m.icon}</span>
+                ${iconBadge(m.icon, m.color, m.bg, 40, 20)}
                 <span>${m.label}</span>
               </button>
             `).join('')}
@@ -394,8 +398,8 @@ function renderTabContent() {
 
   if (charState.activeTab === 'Colores') {
     const renderColorRow = (title, colors, current, attr) => `
-      <div style="background:#fff;padding:12px;border-radius:14px;border:2px solid var(--outline-variant)">
-        <div style="font-family:var(--font-display);font-weight:800;font-size:0.88rem;margin-bottom:8px;color:var(--on-surface)">${title}</div>
+      <div style="background:#f8fafc;padding:12px 14px;border-radius:16px;border:1px solid var(--outline-variant)">
+        <div style="font-family:var(--font-display);font-weight:700;font-size:0.88rem;margin-bottom:10px;color:var(--on-surface)">${title}</div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           ${colors.map(c => `
             <button class="kid-color-dot squishy ${c === current ? 'active' : ''}"
@@ -409,10 +413,10 @@ function renderTabContent() {
 
     return `
       <div style="display:flex;flex-direction:column;gap:12px">
-        ${renderColorRow('😊 Color de Piel', SKIN_COLORS, charState.skinColor, 'data-skin')}
-        ${renderColorRow('💇 Color de Pelo', HAIR_COLORS, charState.hairColor, 'data-hair-color')}
-        ${renderColorRow('👕 Color de Ropa', SHIRT_COLORS, charState.shirtColor, 'data-shirt')}
-        ${renderColorRow('👖 Color de Pantalón', PANTS_COLORS, charState.pantsColor, 'data-pants')}
+        ${renderColorRow('Color de Piel', SKIN_COLORS, charState.skinColor, 'data-skin')}
+        ${renderColorRow('Color de Pelo', HAIR_COLORS, charState.hairColor, 'data-hair-color')}
+        ${renderColorRow('Color de Ropa', SHIRT_COLORS, charState.shirtColor, 'data-shirt')}
+        ${renderColorRow('Color de Pantalón', PANTS_COLORS, charState.pantsColor, 'data-pants')}
       </div>
     `;
   }
@@ -420,21 +424,21 @@ function renderTabContent() {
   if (charState.activeTab === 'Capas') {
     return `
       <div style="display:flex;flex-direction:column;gap:16px">
-        <div class="kid-section-label">🧣 ¿Querés ponerle Capa?</div>
+        <div class="kid-section-label">¿Querés ponerle Capa?</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <button class="kid-card squishy ${charState.hasCape ? 'selected' : ''}" data-cape-toggle="on" style="padding:16px">
-            <span style="font-size:2rem">🦸</span>
-            <span>¡Sí, con Capa!</span>
+            ${iconBadge('cape', '#dc2626', '#fee2e2', 44, 24)}
+            <span>Sí, con Capa</span>
           </button>
           <button class="kid-card squishy ${!charState.hasCape ? 'selected' : ''}" data-cape-toggle="off" style="padding:16px">
-            <span style="font-size:2rem">👕</span>
+            ${iconBadge('none', '#64748b', '#f1f5f9', 44, 24)}
             <span>Sin Capa</span>
           </button>
         </div>
 
         ${charState.hasCape ? `
-          <div style="background:#fff;padding:14px;border-radius:14px;border:2px solid var(--outline-variant)">
-            <div style="font-family:var(--font-display);font-weight:800;font-size:0.9rem;margin-bottom:10px">🎨 Color de la Capa:</div>
+          <div style="background:#f8fafc;padding:14px;border-radius:16px;border:1px solid var(--outline-variant)">
+            <div style="font-family:var(--font-display);font-weight:700;font-size:0.9rem;margin-bottom:10px">Color de la Capa</div>
             <div style="display:flex;gap:10px;flex-wrap:wrap">
               ${CAPE_COLORS.map(c => `
                 <button class="kid-color-dot squishy ${c === charState.capeColor ? 'active' : ''}"
@@ -452,11 +456,11 @@ function renderTabContent() {
   return `
     <div style="display:flex;flex-direction:column;gap:16px">
       <div>
-        <div class="kid-section-label">⚔️ Armas y Objetos en la Mano:</div>
+        <div class="kid-section-label">Armas y Objetos en la Mano</div>
         <div class="kid-option-grid">
           ${WEAPONS.map(w => `
             <button class="kid-card squishy ${w.id === charState.weapon ? 'selected' : ''}" data-weapon="${w.id}">
-              <span style="font-size:1.8rem">${w.icon}</span>
+              ${iconBadge(w.icon, w.color, w.bg, 40, 20)}
               <span>${w.label}</span>
             </button>
           `).join('')}
@@ -464,11 +468,11 @@ function renderTabContent() {
       </div>
 
       <div>
-        <div class="kid-section-label">✨ Poderes y Aura Mágica:</div>
+        <div class="kid-section-label">Poderes y Aura Mágica</div>
         <div class="kid-option-grid">
           ${AURA_EFFECTS.map(a => `
             <button class="kid-card squishy ${a.id === charState.auraEffect ? 'selected' : ''}" data-aura="${a.id}">
-              <span style="font-size:1.8rem">${a.icon}</span>
+              ${iconBadge(a.icon, a.color, a.bg, 40, 20)}
               <span>${a.label}</span>
             </button>
           `).join('')}
@@ -481,27 +485,30 @@ function renderTabContent() {
 function renderBackpackList() {
   const chars = backpack.getCharacters();
   if (chars.length === 0) {
-    return '<span style="font-size:0.9rem;color:var(--outline);font-weight:700">Todavía no guardaste personajes. ¡Creá el primero!</span>';
+    return '<span style="font-size:0.9rem;color:var(--outline);font-weight:600">Todavía no guardaste personajes. ¡Creá el primero!</span>';
   }
 
-  return chars.map(c => `
-    <div class="kid-char-chip" data-load-char="${escapeHTML(c.id)}"
-         style="background:#fff;padding:10px 12px;border-radius:16px;border:3px solid var(--outline-variant);display:flex;align-items:center;gap:10px;flex-shrink:0;cursor:pointer;position:relative">
-      ${c.type === 'drawing' && c.drawingDataUrl
-        ? `<img src="${c.drawingDataUrl}" alt="${escapeHTML(c.name)}" style="width:44px;height:44px;object-fit:contain;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0"/>`
-        : `<span style="font-size:2rem;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--primary-fixed);border-radius:10px">${escapeHTML(c.face || '🦸')}</span>`
-      }
-      <div>
-        <div style="font-size:0.88rem;font-weight:900;font-family:var(--font-display)">${escapeHTML(c.name)}</div>
-        <div style="font-size:0.72rem;color:var(--on-surface-variant);font-weight:700">
-          ${c.role === 'villain' ? '🦹 Antagonista' : '🦸 Protagonista'} · ${c.type === 'drawing' ? 'Dibujo' : 'Armado'}
+  return chars.map(c => {
+    const av = getCharAvatarIcon(c);
+    return `
+      <div class="kid-char-chip squishy" data-load-char="${escapeHTML(c.id)}"
+           style="background:#fff;padding:10px 12px;border-radius:16px;border:1.5px solid var(--outline-variant);box-shadow:var(--shadow-xs);display:flex;align-items:center;gap:10px;flex-shrink:0;cursor:pointer;position:relative">
+        ${c.type === 'drawing' && c.drawingDataUrl
+          ? `<img src="${c.drawingDataUrl}" alt="${escapeHTML(c.name)}" style="width:44px;height:44px;object-fit:contain;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0"/>`
+          : iconBadge(av.icon, av.color, av.bg, 44, 22)
+        }
+        <div>
+          <div style="font-size:0.88rem;font-weight:700;font-family:var(--font-display)">${escapeHTML(c.name)}</div>
+          <div style="font-size:0.72rem;color:var(--on-surface-variant);font-weight:600">
+            ${c.role === 'villain' ? 'Antagonista' : 'Protagonista'} · ${c.type === 'drawing' ? 'Dibujo' : 'Armado'}
+          </div>
         </div>
+        <button class="del-char-btn" data-del-char="${escapeHTML(c.id)}"
+                style="background:#fee2e2;color:#dc2626;border:none;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer"
+                title="Eliminar personaje">${svgIcon('close', 13)}</button>
       </div>
-      <button class="del-char-btn" data-del-char="${escapeHTML(c.id)}"
-              style="background:#ff1744;color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:0.8rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center"
-              title="Eliminar personaje">×</button>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 /* ---- Build Mode Rig Canvas ---- */
@@ -750,9 +757,9 @@ function saveCurrentChar() {
     });
   }
 
-  const faceIcon = WEAPONS.find(w => w.id === charState.weapon && w.id !== 'none')?.icon
+  const iconName = WEAPONS.find(w => w.id === charState.weapon && w.id !== 'none')?.icon
     || HAIR_STYLES.find(h => h.id === charState.hairStyle)?.icon
-    || '🦸';
+    || 'hero';
 
   return backpack.saveCharacter({
     type: 'rig',
@@ -771,7 +778,7 @@ function saveCurrentChar() {
     capeColor: charState.capeColor,
     weapon: charState.weapon,
     pose: charState.pose,
-    face: faceIcon,
+    iconId: iconName,
   });
 }
 

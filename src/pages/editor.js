@@ -14,16 +14,17 @@ import { renderCharacterOnPanel } from '../services/character-renderer.js';
 import { renderMangaBackground } from '../services/manga-backgrounds.js';
 import { renderMangaEffect } from '../services/manga-fx.js';
 import { exportComicToPNG } from '../services/comic-exporter.js';
+import { svgIcon, iconBadge, getCharAvatarIcon } from '../components/icons.js';
 
 const STORAGE_KEY = 'chispa_comic_editor_v2';
 const MAX_HISTORY = 25;
 
 /* ---- Simple Kid-Friendly Themes ---- */
 const COMIC_THEMES = [
-  { id: 'shonen_color', label: '🌈 Súper Colorido', inkColor: '#0f172a', pageBg: '#ffffff', borderWidth: 4, headerBg: '#4f46e5', headerText: 'MI HISTORIETA' },
-  { id: 'shojo_soft', label: '🌸 Mágico Pastel', inkColor: '#6d28d9', pageBg: '#fff8fc', borderWidth: 4, headerBg: '#ec4899', headerText: 'HISTORIA MÁGICA' },
-  { id: 'bw_classic', label: '🖤 Manga Blanco y Negro', inkColor: '#0f172a', pageBg: '#ffffff', borderWidth: 5, headerBg: '#0f172a', headerText: 'MANGA CLÁSICO' },
-  { id: 'cyberpunk_neon', label: '⚡ Futuro Neón', inkColor: '#06b6d4', pageBg: '#0f172a', borderWidth: 4, headerBg: '#312e81', headerText: 'AVENTURA NEÓN' },
+  { id: 'shonen_color', label: 'Súper Colorido', inkColor: '#0f172a', pageBg: '#ffffff', borderWidth: 4, headerBg: '#4f46e5', headerText: 'MI HISTORIETA' },
+  { id: 'shojo_soft', label: 'Mágico Pastel', inkColor: '#6d28d9', pageBg: '#fff8fc', borderWidth: 4, headerBg: '#ec4899', headerText: 'HISTORIA MÁGICA' },
+  { id: 'bw_classic', label: 'Manga Blanco y Negro', inkColor: '#0f172a', pageBg: '#ffffff', borderWidth: 5, headerBg: '#0f172a', headerText: 'MANGA CLÁSICO' },
+  { id: 'cyberpunk_neon', label: 'Futuro Neón', inkColor: '#06b6d4', pageBg: '#0f172a', borderWidth: 4, headerBg: '#312e81', headerText: 'AVENTURA NEÓN' },
 ];
 
 /* ---- Simple Layouts ---- */
@@ -35,10 +36,10 @@ const COMIC_LAYOUTS = [
 ];
 
 const BUBBLE_TYPES = [
-  { id: 'speech', label: '💬 Dice', cssClass: 'manga-bubble--speech' },
-  { id: 'thought', label: '💭 Piensa', cssClass: 'manga-bubble--thought' },
-  { id: 'shout', label: '💥 ¡Grita!', cssClass: 'manga-bubble--shout' },
-  { id: 'narration', label: '📖 Historia', cssClass: 'manga-bubble--narration' },
+  { id: 'speech', label: 'Dice', icon: 'chat', cssClass: 'manga-bubble--speech' },
+  { id: 'thought', label: 'Piensa', icon: 'cloud', cssClass: 'manga-bubble--thought' },
+  { id: 'shout', label: '¡Grita!', icon: 'shout', cssClass: 'manga-bubble--shout' },
+  { id: 'narration', label: 'Historia', icon: 'comic', cssClass: 'manga-bubble--narration' },
 ];
 
 const KID_BACKGROUNDS = [
@@ -55,12 +56,12 @@ const KID_BACKGROUNDS = [
 ];
 
 const KID_EFFECTS = [
-  { id: 'speed_lines_radial', label: 'Acción', icon: '〰️' },
-  { id: 'energy_lightning', label: 'Rayos', icon: '⚡' },
-  { id: 'energy_aura_fire', label: 'Fuego', icon: '🔥' },
-  { id: 'impact_shockwave', label: 'Choque', icon: '💥' },
-  { id: 'atmosphere_rain', label: 'Lluvia', icon: '🌧️' },
-  { id: 'atmosphere_embers', label: 'Chispas', icon: '✨' },
+  { id: 'speed_lines_radial', label: 'Acción', icon: 'shout', color: '#4f46e5', bg: '#eef2ff' },
+  { id: 'energy_lightning', label: 'Rayos', icon: 'bolt', color: '#0284c7', bg: '#e0f2fe' },
+  { id: 'energy_aura_fire', label: 'Fuego', icon: 'fire', color: '#dc2626', bg: '#fee2e2' },
+  { id: 'impact_shockwave', label: 'Choque', icon: 'star', color: '#d97706', bg: '#fef3c7' },
+  { id: 'atmosphere_rain', label: 'Lluvia', icon: 'rain', color: '#0891b2', bg: '#cffafe' },
+  { id: 'atmosphere_embers', label: 'Chispas', icon: 'sparkle', color: '#db2777', bg: '#fce7f3' },
 ];
 
 const KID_SFX = [
@@ -264,7 +265,7 @@ export function renderEditor(navigate) {
       <!-- Floating Glass Top Bar -->
       <div class="editor-top-bar">
         <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:200px">
-          <span style="width:38px;height:38px;border-radius:12px;background:var(--grad-brand);display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0">📖</span>
+          <span style="width:38px;height:38px;border-radius:12px;background:var(--grad-brand);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0">${svgIcon('comic', 20)}</span>
           <input type="text" id="comic-title-input" value="${escapeHTML(editorState.comicTitle)}"
                  aria-label="Título de tu historieta"
                  placeholder="Título de tu historieta..."
@@ -273,13 +274,13 @@ export function renderEditor(navigate) {
 
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <button class="btn btn-surface btn-sm squishy" id="undo-btn" title="Deshacer" ${undoStack.length === 0 ? 'disabled' : ''}>
-            ↩️ Deshacer
+            ${svgIcon('undo', 16)} Deshacer
           </button>
           <button class="btn btn-secondary btn-sm squishy" id="preview-comic-btn">
-            👀 Ver Grande
+            ${svgIcon('eye', 16)} Ver Grande
           </button>
           <button class="btn btn-lime btn-sm squishy" id="export-png-btn">
-            💾 Guardar Foto
+            ${svgIcon('download', 16)} Guardar Foto
           </button>
         </div>
       </div>
@@ -300,7 +301,7 @@ export function renderEditor(navigate) {
                 </button>
               `).join('')}
               <button class="tag squishy" id="add-vig-btn" style="font-size:0.76rem;padding:5px 11px;background:var(--lime-container);border-color:#a7f3d0;color:#065f46">
-                ➕ Agregar
+                ${svgIcon('plus', 14)} Agregar
               </button>
             </div>
 
@@ -308,10 +309,10 @@ export function renderEditor(navigate) {
               <span style="color:var(--primary);font-family:var(--font-display);font-weight:700;font-size:0.8rem">
                 Cuadro ${editorState.selectedVig + 1}:
               </span>
-              <button class="tag squishy" id="dup-vig-btn" style="font-size:0.74rem;padding:5px 9px">📋 Copiar</button>
-              <button class="tag squishy" id="move-left-btn" style="font-size:0.74rem;padding:5px 9px" ${editorState.selectedVig === 0 ? 'disabled' : ''}>←</button>
-              <button class="tag squishy" id="move-right-btn" style="font-size:0.74rem;padding:5px 9px" ${editorState.selectedVig >= editorState.vignettes.length - 1 ? 'disabled' : ''}>→</button>
-              <button class="tag squishy" id="del-vig-btn" style="font-size:0.74rem;padding:5px 9px;color:var(--error)" ${editorState.vignettes.length <= 1 ? 'disabled' : ''}>🗑️ Borrar</button>
+              <button class="tag squishy" id="dup-vig-btn" style="font-size:0.74rem;padding:5px 9px">${svgIcon('copy', 14)} Copiar</button>
+              <button class="tag squishy" id="move-left-btn" style="font-size:0.74rem;padding:5px 8px" ${editorState.selectedVig === 0 ? 'disabled' : ''}>${svgIcon('arrowLeft', 14)}</button>
+              <button class="tag squishy" id="move-right-btn" style="font-size:0.74rem;padding:5px 8px" ${editorState.selectedVig >= editorState.vignettes.length - 1 ? 'disabled' : ''}>${svgIcon('arrowRight', 14)}</button>
+              <button class="tag squishy" id="del-vig-btn" style="font-size:0.74rem;padding:5px 9px;color:var(--error)" ${editorState.vignettes.length <= 1 ? 'disabled' : ''}>${svgIcon('trash', 14)} Borrar</button>
             </div>
           </div>
 
@@ -334,7 +335,7 @@ export function renderEditor(navigate) {
           </div>
 
           <div style="color:var(--on-surface-variant);font-size:0.78rem;font-family:var(--font-body);font-weight:600;text-align:center">
-            💡 Tocá un cuadro para editarlo · Arrastrá los globos, palabras y objetos donde quieras
+            Tocá un cuadro para editarlo · Arrastrá los globos, palabras y objetos donde quieras
           </div>
         </div>
 
@@ -342,15 +343,15 @@ export function renderEditor(navigate) {
         <div class="editor-panel">
           <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px;background:#f8fafc;border-bottom:1px solid var(--outline-variant)">
             ${[
-              { id: 'Personajes', icon: '🦸', label: 'Personajes' },
-              { id: 'Diálogos', icon: '💬', label: 'Diálogos' },
-              { id: 'Efectos', icon: '⚡', label: 'Efectos' },
-              { id: 'Estilo', icon: '🎨', label: 'Estilo' },
+              { id: 'Personajes', icon: 'hero', label: 'Personajes' },
+              { id: 'Diálogos', icon: 'chat', label: 'Diálogos' },
+              { id: 'Efectos', icon: 'bolt', label: 'Efectos' },
+              { id: 'Estilo', icon: 'palette', label: 'Estilo' },
             ].map(tab => `
               <button class="btn btn-sm ${tab.id === editorState.activeTab ? 'btn-primary' : 'btn-surface'} squishy"
                       data-tab="${tab.id}"
-                      style="padding:8px 4px;font-size:0.72rem;flex-direction:column;gap:2px;border-radius:14px">
-                <span style="font-size:1.1rem">${tab.icon}</span>
+                      style="padding:8px 4px;font-size:0.72rem;flex-direction:column;gap:4px;border-radius:14px">
+                ${svgIcon(tab.icon, 18)}
                 <span>${tab.label}</span>
               </button>
             `).join('')}
@@ -540,19 +541,22 @@ function renderPanelContent() {
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
       ${allowNone ? `
         <button class="kid-card squishy ${!currentChar ? 'selected' : ''}" data-pick-char="${slotKey}" data-char-id="none" style="padding:8px 4px">
-          <span style="font-size:1.4rem">🚫</span>
+          ${iconBadge('none', '#64748b', '#f1f5f9', 34, 18)}
           <span style="font-size:0.7rem">Nadie</span>
         </button>
       ` : ''}
-      ${myChars.map(c => `
-        <button class="kid-card squishy ${currentChar?.id === c.id ? 'selected' : ''}" data-pick-char="${slotKey}" data-char-id="${escapeHTML(c.id)}" style="padding:8px 4px">
-          ${c.type === 'drawing' && c.drawingDataUrl
-            ? `<img src="${c.drawingDataUrl}" alt="${escapeHTML(c.name)}" style="width:32px;height:32px;object-fit:contain;border-radius:6px;background:#f8fafc"/>`
-            : `<span style="font-size:1.5rem">${escapeHTML(c.face || '🦸')}</span>`
-          }
-          <span style="font-size:0.68rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%">${escapeHTML(c.name)}</span>
-        </button>
-      `).join('')}
+      ${myChars.map(c => {
+        const av = getCharAvatarIcon(c);
+        return `
+          <button class="kid-card squishy ${currentChar?.id === c.id ? 'selected' : ''}" data-pick-char="${slotKey}" data-char-id="${escapeHTML(c.id)}" style="padding:8px 4px">
+            ${c.type === 'drawing' && c.drawingDataUrl
+              ? `<img src="${c.drawingDataUrl}" alt="${escapeHTML(c.name)}" style="width:34px;height:34px;object-fit:contain;border-radius:8px;background:#f8fafc"/>`
+              : iconBadge(av.icon, av.color, av.bg, 34, 18)
+            }
+            <span style="font-size:0.68rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%">${escapeHTML(c.name)}</span>
+          </button>
+        `;
+      }).join('')}
     </div>
   `;
 
@@ -560,49 +564,49 @@ function renderPanelContent() {
     return `
       <div style="display:flex;flex-direction:column;gap:14px">
         <div class="manga-section-title">
-          🦸 Personajes en el Cuadro ${editorState.selectedVig + 1}
+          <span style="display:inline-flex;align-items:center;gap:6px">${svgIcon('hero', 16)} Personajes · Cuadro ${editorState.selectedVig + 1}</span>
         </div>
 
         <!-- Protagonista -->
-        <div style="background:#fff;padding:12px;border-radius:16px;border:2px solid var(--outline-variant);display:flex;flex-direction:column;gap:8px">
-          <div style="font-family:var(--font-display);font-weight:900;font-size:0.88rem;color:var(--secondary)">
-            ⭐ Protagonista (Izquierda):
+        <div style="background:#f8fafc;padding:12px;border-radius:16px;border:1px solid var(--outline-variant);display:flex;flex-direction:column;gap:8px">
+          <div style="font-family:var(--font-display);font-weight:700;font-size:0.86rem;color:var(--primary);display:flex;align-items:center;gap:6px">
+            ${svgIcon('star', 16)} Protagonista (Izquierda)
           </div>
           ${renderCharPicker('left', vig.charLeft, true)}
           ${vig.charLeft ? `
-            <div style="display:flex;gap:4px;flex-wrap:wrap;padding-top:4px">
+            <div style="display:flex;gap:5px;flex-wrap:wrap;padding-top:4px">
               ${vig.charLeft.type !== 'drawing' ? `
-                <button class="tag squishy" data-pose-left="kamehameha" style="font-size:0.7rem;background:#ffe174">💥 Poder</button>
-                <button class="tag squishy" data-pose-left="wave" style="font-size:0.7rem">👋 Hola</button>
-                <button class="tag squishy" data-pose-left="run" style="font-size:0.7rem">🏃 Correr</button>
-                <button class="tag squishy" data-pose-left="jump" style="font-size:0.7rem">🦘 Saltar</button>
+                <button class="tag squishy" data-pose-left="kamehameha" style="font-size:0.72rem;background:var(--amber-container);border-color:#fde68a;color:#92400e">${svgIcon('bolt', 13)} Poder</button>
+                <button class="tag squishy" data-pose-left="wave" style="font-size:0.72rem">Saludar</button>
+                <button class="tag squishy" data-pose-left="run" style="font-size:0.72rem">Correr</button>
+                <button class="tag squishy" data-pose-left="jump" style="font-size:0.72rem">Saltar</button>
               ` : ''}
-              <button class="tag squishy" id="flip-left-btn" style="font-size:0.7rem">↔️ Voltear</button>
+              <button class="tag squishy" id="flip-left-btn" style="font-size:0.72rem">${svgIcon('flip', 13)} Voltear</button>
             </div>
           ` : ''}
         </div>
 
         <!-- Antagonista -->
-        <div style="background:#fff;padding:12px;border-radius:16px;border:2px solid var(--outline-variant);display:flex;flex-direction:column;gap:8px">
-          <div style="font-family:var(--font-display);font-weight:900;font-size:0.88rem;color:var(--tertiary)">
-            🦹 Antagonista (Derecha):
+        <div style="background:#f8fafc;padding:12px;border-radius:16px;border:1px solid var(--outline-variant);display:flex;flex-direction:column;gap:8px">
+          <div style="font-family:var(--font-display);font-weight:700;font-size:0.86rem;color:var(--tertiary);display:flex;align-items:center;gap:6px">
+            ${svgIcon('villain', 16)} Antagonista (Derecha)
           </div>
           ${renderCharPicker('right', vig.charRight, true)}
           ${vig.charRight ? `
-            <div style="display:flex;gap:4px;flex-wrap:wrap;padding-top:4px">
+            <div style="display:flex;gap:5px;flex-wrap:wrap;padding-top:4px">
               ${vig.charRight.type !== 'drawing' ? `
-                <button class="tag squishy" data-pose-right="ninja" style="font-size:0.7rem">🥷 Batalla</button>
-                <button class="tag squishy" data-pose-right="kamehameha" style="font-size:0.7rem;background:#ffe174">💥 Poder</button>
-                <button class="tag squishy" data-pose-right="stand" style="font-size:0.7rem">🧍 Normal</button>
-                <button class="tag squishy" data-pose-right="jump" style="font-size:0.7rem">🦘 Saltar</button>
+                <button class="tag squishy" data-pose-right="ninja" style="font-size:0.72rem">Batalla</button>
+                <button class="tag squishy" data-pose-right="kamehameha" style="font-size:0.72rem;background:var(--amber-container);border-color:#fde68a;color:#92400e">${svgIcon('bolt', 13)} Poder</button>
+                <button class="tag squishy" data-pose-right="stand" style="font-size:0.72rem">Normal</button>
+                <button class="tag squishy" data-pose-right="jump" style="font-size:0.72rem">Saltar</button>
               ` : ''}
-              <button class="tag squishy" id="flip-right-btn" style="font-size:0.7rem">↔️ Voltear</button>
+              <button class="tag squishy" id="flip-right-btn" style="font-size:0.72rem">${svgIcon('flip', 13)} Voltear</button>
             </div>
           ` : ''}
         </div>
 
         <button class="btn btn-primary btn-sm squishy" id="create-more-chars-btn" style="width:100%">
-          ➕ Crear o Dibujar otro Personaje
+          ${svgIcon('plus', 16)} Crear o Dibujar otro Personaje
         </button>
       </div>
     `;
@@ -612,43 +616,43 @@ function renderPanelContent() {
     return `
       <div style="display:flex;flex-direction:column;gap:14px">
         <div class="manga-section-title">
-          💬 Diálogos — Cuadro ${editorState.selectedVig + 1}
+          <span style="display:inline-flex;align-items:center;gap:6px">${svgIcon('chat', 16)} Diálogos · Cuadro ${editorState.selectedVig + 1}</span>
         </div>
 
-        <div style="background:#fff;padding:14px;border-radius:16px;border:2px solid var(--outline-variant);display:flex;flex-direction:column;gap:10px">
-          <div style="font-family:var(--font-display);font-weight:800;font-size:0.84rem">
-            1. Elegí el tipo de globo:
+        <div style="background:#f8fafc;padding:14px;border-radius:16px;border:1px solid var(--outline-variant);display:flex;flex-direction:column;gap:10px">
+          <div style="font-family:var(--font-display);font-weight:700;font-size:0.84rem">
+            1. Elegí el tipo de globo
           </div>
           <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px">
             ${BUBBLE_TYPES.map(t => `
               <button class="tag squishy ${t.id === editorState.draftBubbleType ? 'active' : ''}" data-pick-btype="${t.id}" style="justify-content:center;padding:8px">
-                ${t.label}
+                ${svgIcon(t.icon, 15)} ${t.label}
               </button>
             `).join('')}
           </div>
 
-          <div style="font-family:var(--font-display);font-weight:800;font-size:0.84rem;margin-top:4px">
-            2. Escribí lo que dice:
+          <div style="font-family:var(--font-display);font-weight:700;font-size:0.84rem;margin-top:4px">
+            2. Escribí lo que dice
           </div>
           <input type="text" id="bubble-draft-input" value="${escapeHTML(editorState.draftBubbleText)}"
                  placeholder="Ej: ¡Alto ahí, villano!"
-                 style="width:100%;padding:10px 14px;border:2px solid var(--outline-variant);border-radius:14px;font-family:var(--font-comic);font-size:1.05rem"/>
+                 style="width:100%;padding:10px 14px;border:1.5px solid var(--outline-variant);border-radius:12px;font-family:var(--font-display);font-size:0.95rem;background:#fff"/>
 
           <button class="btn btn-secondary squishy" id="add-bubble-btn" style="width:100%">
-            ➕ Poner Globo en el Cuadro
+            ${svgIcon('plus', 16)} Poner Globo en el Cuadro
           </button>
         </div>
 
         ${(vig.bubbles || []).length > 0 ? `
-          <div style="background:#fff;padding:12px;border-radius:16px;border:2px solid var(--outline-variant);display:flex;flex-direction:column;gap:8px">
-            <div style="font-family:var(--font-display);font-weight:800;font-size:0.82rem;color:var(--primary)">
-              ✏️ Globos en este cuadro (arrastralos para moverlos):
+          <div style="background:#f8fafc;padding:12px;border-radius:16px;border:1px solid var(--outline-variant);display:flex;flex-direction:column;gap:8px">
+            <div style="font-family:var(--font-display);font-weight:700;font-size:0.82rem;color:var(--on-surface-variant)">
+              Globos en este cuadro (arrastralos para moverlos)
             </div>
             ${vig.bubbles.map((b, bi) => `
               <div style="display:flex;gap:6px;align-items:center">
                 <input type="text" data-edit-bubble-text="${bi}" value="${escapeHTML(b.text)}"
-                       style="flex:1;padding:6px 10px;border:2px solid var(--outline-variant);border-radius:10px;font-family:var(--font-comic);font-size:0.95rem"/>
-                <button class="tag squishy" data-del-bubble-panel="${bi}" style="padding:5px 8px;color:#c62828" title="Borrar">🗑️</button>
+                       style="flex:1;padding:7px 10px;border:1.5px solid var(--outline-variant);border-radius:10px;font-family:var(--font-display);font-size:0.9rem;background:#fff"/>
+                <button class="tag squishy" data-del-bubble-panel="${bi}" style="padding:6px 8px;color:var(--error)" title="Borrar">${svgIcon('trash', 14)}</button>
               </div>
             `).join('')}
           </div>
@@ -660,7 +664,7 @@ function renderPanelContent() {
   if (editorState.activeTab === 'Efectos') {
     return `
       <div style="display:flex;flex-direction:column;gap:14px">
-        <div class="manga-section-title">🖼️ Fondo del Cuadro ${editorState.selectedVig + 1}</div>
+        <div class="manga-section-title"><span style="display:inline-flex;align-items:center;gap:6px">${svgIcon('image', 16)} Fondo del Cuadro ${editorState.selectedVig + 1}</span></div>
         <div class="manga-option-grid">
           ${KID_BACKGROUNDS.map(bg => `
             <div class="manga-option-card squishy ${vig.background === bg.id ? 'active' : ''}" data-set-bg="${bg.id}">
@@ -670,37 +674,37 @@ function renderPanelContent() {
           `).join('')}
         </div>
 
-        <div class="manga-section-title">💥 Palabras de Acción</div>
+        <div class="manga-section-title"><span style="display:inline-flex;align-items:center;gap:6px">${svgIcon('shout', 16)} Palabras de Acción</span></div>
         <div class="manga-option-grid">
           ${KID_SFX.map((sf, idx) => `
-            <button class="manga-option-card squishy" data-add-sfx="${idx}" style="font-family:var(--font-comic);font-size:1rem">
+            <button class="manga-option-card squishy" data-add-sfx="${idx}" style="font-family:var(--font-comic);font-size:1.05rem;letter-spacing:1px">
               ${sf.label}
             </button>
           `).join('')}
         </div>
 
-        <div style="background:#fff;padding:10px;border-radius:14px;border:2px solid var(--outline-variant);display:flex;gap:6px;align-items:center">
+        <div style="background:#f8fafc;padding:10px;border-radius:14px;border:1px solid var(--outline-variant);display:flex;gap:6px;align-items:center">
           <input type="text" id="custom-sfx-text" value="${escapeHTML(editorState.customSfxText)}" placeholder="Tu palabra..."
-                 style="flex:1;padding:6px 10px;border:2px solid var(--outline-variant);border-radius:10px;font-family:var(--font-comic);font-size:0.95rem"/>
+                 style="flex:1;padding:7px 10px;border:1.5px solid var(--outline-variant);border-radius:10px;font-family:var(--font-display);font-size:0.9rem;background:#fff"/>
           <input type="color" id="custom-sfx-color" value="${escapeHTML(editorState.customSfxColor)}" style="width:34px;height:34px;border:none;border-radius:8px;cursor:pointer"/>
-          <button class="btn btn-primary btn-sm squishy" id="add-custom-sfx-btn">➕</button>
+          <button class="btn btn-primary btn-sm squishy" id="add-custom-sfx-btn" style="padding:8px 12px">${svgIcon('plus', 15)}</button>
         </div>
 
-        <div class="manga-section-title">✨ Efectos Especiales</div>
+        <div class="manga-section-title"><span style="display:inline-flex;align-items:center;gap:6px">${svgIcon('sparkle', 16)} Efectos Especiales</span></div>
         <div class="manga-option-grid">
           ${KID_EFFECTS.map(ef => `
             <button class="manga-option-card squishy ${(vig.activeEffects || []).includes(ef.id) ? 'active' : ''}" data-toggle-fx="${ef.id}">
-              <span style="font-size:1.5rem">${ef.icon}</span>
+              ${iconBadge(ef.icon, ef.color, ef.bg, 36, 18)}
               <span>${ef.label}</span>
             </button>
           `).join('')}
         </div>
 
-        <div class="manga-section-title">🎁 Objetos y Mascotas</div>
+        <div class="manga-section-title"><span style="display:inline-flex;align-items:center;gap:6px">${svgIcon('star', 16)} Stickers</span></div>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
           ${KID_STICKERS.map((it, idx) => `
             <button class="kid-card squishy" data-item-add="${idx}" style="padding:8px 4px" title="${it.label}">
-              <span style="font-size:1.6rem">${it.emoji}</span>
+              <span style="font-size:1.45rem">${it.emoji}</span>
               <span style="font-size:0.65rem">${it.label}</span>
             </button>
           `).join('')}
@@ -712,19 +716,19 @@ function renderPanelContent() {
   // Estilo
   return `
     <div style="display:flex;flex-direction:column;gap:14px">
-      <div class="manga-section-title">🎨 Color de tu Historieta</div>
+      <div class="manga-section-title"><span style="display:inline-flex;align-items:center;gap:6px">${svgIcon('palette', 16)} Color de tu Historieta</span></div>
       <div style="display:flex;flex-direction:column;gap:8px">
         ${COMIC_THEMES.map(t => `
           <button class="manga-option-card squishy ${t.id === editorState.currentTheme.id ? 'active' : ''}"
                   data-set-theme="${t.id}" style="flex-direction:row;justify-content:flex-start;gap:12px;padding:12px">
-            <div style="width:28px;height:28px;background:${t.headerBg};border-radius:8px;border:2px solid ${t.inkColor};flex-shrink:0"></div>
+            <div style="width:28px;height:28px;background:${t.headerBg};border-radius:9px;flex-shrink:0"></div>
             <span style="font-size:0.9rem">${t.label}</span>
           </button>
         `).join('')}
       </div>
 
       <button class="btn btn-danger squishy" id="reset-comic-btn" style="margin-top:12px;width:100%">
-        ✨ Empezar Historieta Nueva
+        ${svgIcon('trash', 16)} Empezar Historieta Nueva
       </button>
     </div>
   `;
@@ -746,8 +750,8 @@ function openPreviewModal() {
           ${escapeHTML(editorState.comicTitle)}
         </div>
         <div style="display:flex;gap:8px;flex-shrink:0">
-          <button class="btn btn-lime btn-sm squishy" id="preview-export-png-btn">💾 Guardar Foto</button>
-          <button class="btn btn-surface btn-sm squishy" id="preview-close-btn">✕ Cerrar</button>
+          <button class="btn btn-lime btn-sm squishy" id="preview-export-png-btn">${svgIcon('download', 16)} Guardar Foto</button>
+          <button class="btn btn-surface btn-sm squishy" id="preview-close-btn">${svgIcon('close', 16)} Cerrar</button>
         </div>
       </div>
 

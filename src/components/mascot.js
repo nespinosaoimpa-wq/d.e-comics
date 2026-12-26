@@ -4,6 +4,7 @@
    ============================================ */
 
 import { sounds } from '../services/audio.js';
+import { svgIcon } from './icons.js';
 
 let isMinimized = true; // Minimized by default so it never blocks UI elements!
 
@@ -28,8 +29,8 @@ export function renderMascot(containerEl, defaultMessage = "¡Hola! Soy Chispi �
       </div>
     </div>
 
-    <div class="mascot-avatar squishy" id="chispi-avatar" title="¡Haz clic en Chispi para recibir un consejo!" role="button" tabindex="0">
-      <div class="mascot-face">🦊✨</div>
+    <div class="mascot-avatar squishy" id="chispi-avatar" title="¡Tocá a Chispi para recibir un consejo!" role="button" tabindex="0">
+      <div class="mascot-face" style="color:#fff;display:flex;align-items:center;justify-content:center">${svgIcon('sparkle', 24)}</div>
       <div class="mascot-badge">?</div>
     </div>
   `;

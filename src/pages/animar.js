@@ -20,6 +20,7 @@ import {
   getInterpolatedPoseAtTime,
   getMotionSequencePresets,
 } from '../services/animator-tween.js';
+import { svgIcon, iconBadge, getCharAvatarIcon } from '../components/icons.js';
 
 let animState = {
   selectedCharId: null,
@@ -77,119 +78,120 @@ export function renderAnimar() {
     <div class="animar-layout" style="${layoutStyle}">
 
       <!-- Top Bar -->
-      <div style="background:var(--surface-container);padding:8px 14px;border-radius:16px;border:3px solid var(--outline-variant);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;flex-shrink:0">
-        <div style="display:flex;align-items:center;gap:8px">
-          <h1 class="text-title" style="color:var(--primary);display:flex;align-items:center;gap:6px;font-size:1.1rem;margin:0">
-            <span class="material-symbols-outlined icon-filled">movie_edit</span> Estudio de Animación
+      <div class="studio-card" style="padding:10px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;flex-shrink:0">
+        <div style="display:flex;align-items:center;gap:10px">
+          ${iconBadge('play', '#4f46e5', '#eef2ff', 38, 18)}
+          <h1 class="text-title" style="color:var(--on-surface);font-size:1.05rem;margin:0">
+            Estudio de Animación
           </h1>
-          <button class="tag squishy ${isCollapsed ? 'active' : ''}" id="toggle-sidebar-btn" style="font-size:0.75rem;padding:4px 8px" title="Ocultar/Mostrar Mochila de Personajes">
-            ${isCollapsed ? '🎒 Mochila' : '◀ Ocultar Mochila'}
+          <button class="tag squishy ${isCollapsed ? 'active' : ''}" id="toggle-sidebar-btn" style="font-size:0.75rem;padding:5px 10px" title="Mostrar u ocultar personajes">
+            ${isCollapsed ? `${svgIcon('backpack', 14)} Mochila` : `${svgIcon('arrowLeft', 14)} Ocultar`}
           </button>
         </div>
 
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <!-- Voice Recorder Button -->
           <button class="btn btn-tertiary btn-sm squishy" id="voice-rec-btn" aria-label="Grabar voz">
-            <span class="material-symbols-outlined icon-filled">mic</span>
-            <span id="voice-rec-text">Grabar Voz 🎙️</span>
+            ${svgIcon('mic', 16)}
+            <span id="voice-rec-text">Grabar Voz</span>
           </button>
           <button class="btn btn-surface btn-sm squishy" id="voice-play-btn" style="display:none">
-            <span class="material-symbols-outlined icon-filled">play_arrow</span> Voz
+            ${svgIcon('play', 16)} Voz
           </button>
 
-          <!-- Auto Motion Selector Presets -->
-          <div style="display:flex;align-items:center;gap:4px;background:var(--surface-container-lowest);padding:2px 8px;border-radius:999px;border:2px solid var(--outline-variant)">
-            <span style="font-size:0.8rem;font-weight:800;font-family:var(--font-display)">Plantilla:</span>
-            <select id="auto-preset-select" style="background:none;border:none;font-family:var(--font-display);font-weight:700;font-size:0.8rem;cursor:pointer">
-              <option value="custom">🛠️ Poses Personalizadas</option>
-              <option value="caminar">🏃 ¡Caminar!</option>
-              <option value="saltar">🦘 ¡Saltar!</option>
-              <option value="saludar">👋 ¡Saludar!</option>
-              <option value="baile">💃 ¡Baile Loco!</option>
-              <option value="ninja">🥷 ¡Patada Ninja!</option>
+          <div style="display:flex;align-items:center;gap:6px;background:#f8fafc;padding:4px 12px;border-radius:999px;border:1.5px solid var(--outline-variant)">
+            <span style="font-size:0.78rem;font-weight:700;color:var(--on-surface-variant);font-family:var(--font-display)">Movimiento:</span>
+            <select id="auto-preset-select" style="background:none;border:none;font-family:var(--font-display);font-weight:600;font-size:0.8rem;color:var(--on-surface);cursor:pointer;outline:none">
+              <option value="custom" ${animState.selectedPreset === 'custom' ? 'selected' : ''}>Poses Personalizadas</option>
+              <option value="caminar" ${animState.selectedPreset === 'caminar' ? 'selected' : ''}>Caminar</option>
+              <option value="saltar" ${animState.selectedPreset === 'saltar' ? 'selected' : ''}>Saltar</option>
+              <option value="saludar" ${animState.selectedPreset === 'saludar' ? 'selected' : ''}>Saludar</option>
+              <option value="baile" ${animState.selectedPreset === 'baile' ? 'selected' : ''}>Baile Loco</option>
+              <option value="ninja" ${animState.selectedPreset === 'ninja' ? 'selected' : ''}>Patada Ninja</option>
             </select>
           </div>
 
-          <button class="tag ${animState.showOnion ? 'active' : ''}" id="onion-btn" style="font-size:0.75rem;padding:4px 8px">
-            <span class="material-symbols-outlined">layers</span> Fantasma
+          <button class="tag ${animState.showOnion ? 'active' : ''}" id="onion-btn" style="font-size:0.75rem;padding:5px 10px">
+            ${svgIcon('layers', 14)} Fantasma
           </button>
 
-          <button class="tag ${animState.hideJoints ? 'active' : ''}" id="clean-view-btn" style="font-size:0.75rem;padding:4px 8px">
-            <span class="material-symbols-outlined">${animState.hideJoints ? 'visibility_off' : 'visibility'}</span> Vista Limpia
+          <button class="tag ${animState.hideJoints ? 'active' : ''}" id="clean-view-btn" style="font-size:0.75rem;padding:5px 10px">
+            ${svgIcon('eye', 14)} Vista Limpia
           </button>
 
-          <button class="btn ${isMaximized ? 'btn-lime' : 'btn-primary'} btn-sm squishy" id="maximize-studio-btn" style="font-size:0.8rem">
-            <span class="material-symbols-outlined">${isMaximized ? 'fullscreen_exit' : 'fullscreen'}</span> ${isMaximized ? 'Restaurar' : 'Agrandar Pantalla ⛶'}
+          <button class="btn ${isMaximized ? 'btn-lime' : 'btn-primary'} btn-sm squishy" id="maximize-studio-btn">
+            ${svgIcon('expand', 15)} ${isMaximized ? 'Restaurar' : 'Agrandar'}
           </button>
 
-          <button class="btn ${animState.isPlaying ? 'btn-danger' : 'btn-secondary'} squishy" id="play-btn" style="padding:6px 14px">
-            <span class="material-symbols-outlined icon-filled">${animState.isPlaying ? 'stop' : 'play_arrow'}</span>
-            ${animState.isPlaying ? 'Detener' : 'Reproducir 🎬'}
+          <button class="btn ${animState.isPlaying ? 'btn-danger' : 'btn-secondary'} btn-sm squishy" id="play-btn">
+            ${svgIcon('play', 16)}
+            ${animState.isPlaying ? 'Detener' : 'Reproducir'}
           </button>
         </div>
       </div>
 
       <!-- Main Canvas & Rigging Workspace -->
-      <div style="display:flex;flex:1;gap:10px;overflow:hidden">
+      <div style="display:flex;flex:1;gap:12px;overflow:hidden;margin-top:10px">
 
         <!-- Character Selection Sidebar -->
-        <div style="width:${isCollapsed ? '64px' : '200px'};transition:width 0.2s ease;background:var(--surface-container-low);border-radius:16px;border:3px solid var(--outline-variant);padding:${isCollapsed ? '8px 4px' : '10px'};display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex-shrink:0">
-          ${!isCollapsed ? `<div style="font-family:var(--font-display);font-weight:800;font-size:0.8rem;color:var(--primary)">🎒 Personajes:</div>` : ''}
-          
-          <div style="display:flex;flex-direction:column;gap:6px">
-            ${myChars.map(c => `
-              <div class="asset-thumb squishy ${c.id === animState.selectedCharId ? 'selected' : ''}"
-                   data-anim-char="${c.id}"
-                   title="${c.name}"
-                   style="display:flex;align-items:center;gap:${isCollapsed ? '0' : '8px'};justify-content:${isCollapsed ? 'center' : 'flex-start'};padding:${isCollapsed ? '8px 4px' : '6px 8px'};background:#fff;border-radius:12px;border:2px solid ${c.id === animState.selectedCharId ? 'var(--secondary)' : 'var(--outline-variant)'};cursor:pointer">
-                <span style="font-size:${isCollapsed ? '1.5rem' : '1.6rem'}">${c.face}</span>
-                ${!isCollapsed ? `
-                  <div style="overflow:hidden">
-                    <div style="font-family:var(--font-display);font-weight:800;font-size:0.75rem;white-space:nowrap;text-overflow:ellipsis;overflow:hidden">${c.name}</div>
-                    <div style="font-size:0.6rem;color:var(--outline)">${c.style}</div>
-                  </div>
-                ` : ''}
-              </div>
-            `).join('')}
+        <div class="studio-card" style="width:${isCollapsed ? '68px' : '216px'};transition:width 0.2s ease;padding:${isCollapsed ? '10px 6px' : '12px'};display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex-shrink:0">
+          ${!isCollapsed ? `<div style="font-family:var(--font-display);font-weight:700;font-size:0.84rem;color:var(--on-surface-variant);display:flex;align-items:center;gap:6px">${svgIcon('backpack', 16)} Personajes</div>` : ''}
+
+          <div style="display:flex;flex-direction:column;gap:8px">
+            ${myChars.map(c => {
+              const av = getCharAvatarIcon(c);
+              return `
+                <div class="asset-thumb squishy ${c.id === animState.selectedCharId ? 'selected' : ''}"
+                     data-anim-char="${c.id}"
+                     title="${c.name}"
+                     style="display:flex;align-items:center;gap:${isCollapsed ? '0' : '10px'};justify-content:${isCollapsed ? 'center' : 'flex-start'};padding:${isCollapsed ? '6px' : '8px'};background:#fff;border-radius:14px;border:1.5px solid ${c.id === animState.selectedCharId ? 'var(--primary)' : 'var(--outline-variant)'};box-shadow:${c.id === animState.selectedCharId ? '0 0 0 3px rgba(99,102,241,0.16)' : 'var(--shadow-xs)'};cursor:pointer">
+                  ${c.type === 'drawing' && c.drawingDataUrl
+                    ? `<img src="${c.drawingDataUrl}" alt="${c.name}" style="width:38px;height:38px;object-fit:contain;border-radius:10px;background:#f8fafc"/>`
+                    : iconBadge(av.icon, av.color, av.bg, 38, 19)
+                  }
+                  ${!isCollapsed ? `
+                    <div style="overflow:hidden">
+                      <div style="font-family:var(--font-display);font-weight:700;font-size:0.8rem;color:var(--on-surface);white-space:nowrap;text-overflow:ellipsis;overflow:hidden">${c.name}</div>
+                      <div style="font-size:0.68rem;color:var(--on-surface-variant)">${c.style}</div>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
           </div>
         </div>
 
         <!-- Canvas Container -->
-        <div id="anim-canvas-wrapper" style="flex:1;background:#ffffff;border-radius:16px;border:3px solid var(--outline-variant);position:relative;overflow:hidden;box-shadow:inset 0 2px 8px rgba(0,0,0,0.05);display:flex;align-items:center;justify-content:center">
+        <div id="anim-canvas-wrapper" class="studio-card studio-dot-grid" style="flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center">
           <canvas id="anim-rig-canvas" style="width:100%;height:100%;display:block;cursor:grab"></canvas>
-          
-          <!-- Floating Canvas Controls -->
-          <div style="position:absolute;top:10px;left:10px;z-index:10;display:flex;gap:6px;flex-wrap:wrap">
-            <button class="tag squishy ${animState.hideJoints ? 'active' : ''}" id="canvas-clean-toggle" style="background:rgba(255,255,255,0.92);box-shadow:0 3px 10px rgba(0,0,0,0.15);font-size:0.75rem;padding:3px 8px">
-              ${animState.hideJoints ? '👁️ Puntos Ocultos' : '🟢 Puntos Visibles'}
+
+          <div style="position:absolute;top:12px;left:12px;z-index:10;display:flex;gap:6px;flex-wrap:wrap">
+            <button class="tag squishy ${animState.hideJoints ? 'active' : ''}" id="canvas-clean-toggle" style="font-size:0.74rem;padding:5px 10px">
+              ${svgIcon('eye', 14)} ${animState.hideJoints ? 'Puntos Ocultos' : 'Puntos Visibles'}
             </button>
-            <button class="btn btn-surface btn-sm squishy" id="canvas-toggle-sidebar" style="padding:3px 8px;font-size:0.75rem">
-              ${isCollapsed ? '🎒 Mostrar Personajes' : '◀ Ocultar Personajes'}
+            <button class="tag squishy" id="canvas-toggle-sidebar" style="font-size:0.74rem;padding:5px 10px">
+              ${isCollapsed ? `${svgIcon('backpack', 14)} Mostrar` : `${svgIcon('arrowLeft', 14)} Ocultar`}
             </button>
           </div>
 
-          <!-- Hint overlay if playing -->
-          <div id="anim-play-badge" style="display:${animState.isPlaying ? 'block' : 'none'};position:absolute;top:10px;right:10px;background:rgba(255,23,68,0.9);color:#fff;padding:4px 12px;border-radius:999px;font-family:var(--font-display);font-weight:800;font-size:0.8rem;box-shadow:0 4px 12px rgba(0,0,0,0.2)">
-            🔴 REPRODUCIENDO EN VIVO
+          <div id="anim-play-badge" style="display:${animState.isPlaying ? 'block' : 'none'};position:absolute;top:12px;right:12px;background:#ef4444;color:#fff;padding:5px 12px;border-radius:999px;font-family:var(--font-display);font-weight:700;font-size:0.76rem;box-shadow:var(--shadow-sm)">
+            REPRODUCIENDO
           </div>
         </div>
 
       </div>
 
-      </div>
-
       <!-- Keyframes Timeline Strip -->
-      <div style="margin-top:12px;background:var(--surface-container-high);padding:12px;border-radius:16px;border:3px solid var(--outline-variant);display:flex;align-items:center;gap:12px">
-        <div style="font-family:var(--font-display);font-weight:900;font-size:0.85rem;color:var(--primary);min-width:110px">
-          🎬 Poses Clave (Keyframes):
+      <div class="studio-card" style="margin-top:10px;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-shrink:0">
+        <div style="font-family:var(--font-display);font-weight:700;font-size:0.84rem;color:var(--on-surface);min-width:110px">
+          Poses Clave:
         </div>
 
         <div id="keyframes-strip" style="display:flex;gap:8px;overflow-x:auto;flex:1;padding:4px">
           ${renderKeyframeThumbs()}
         </div>
 
-        <button class="btn btn-lime squishy" id="add-keyframe-btn" style="padding:8px 14px;font-size:0.85rem">
-          <span class="material-symbols-outlined">add</span> Nueva Pose
+        <button class="btn btn-lime btn-sm squishy" id="add-keyframe-btn">
+          ${svgIcon('plus', 16)} Nueva Pose
         </button>
       </div>
 

@@ -44,6 +44,7 @@ export const backpack = {
       capeColor: char.capeColor || '#ef4444',
       weapon: char.weapon || 'none',
       pose: char.pose || getDefaultPose(200, 220, 0.9),
+      iconId: char.iconId || (isDrawing ? 'brush' : (char.role === 'villain' ? 'mask' : 'hero')),
       face: char.face || (isDrawing ? '🎨' : '🦸'),
       date: new Date().toLocaleDateString()
     };
@@ -85,6 +86,7 @@ export const backpack = {
         hasCape: true,
         capeColor: '#ffd500',
         weapon: 'magic_wand',
+        iconId: 'wand',
         face: '✨',
         pose: getDefaultPose(200, 220, 0.9),
       },
@@ -106,6 +108,7 @@ export const backpack = {
         hasCape: true,
         capeColor: '#ef4444',
         weapon: 'sword',
+        iconId: 'bolt',
         face: '⚡',
         pose: getDefaultPose(200, 220, 0.9),
       },
@@ -127,6 +130,7 @@ export const backpack = {
         hasCape: true,
         capeColor: '#7e22ce',
         weapon: 'laser_sword',
+        iconId: 'mask',
         face: '🥷',
         pose: getDefaultPose(200, 220, 0.9),
       },
@@ -148,6 +152,7 @@ export const backpack = {
         hasCape: true,
         capeColor: '#111827',
         weapon: 'hammer',
+        iconId: 'crown',
         face: '👑',
         pose: getDefaultPose(200, 220, 0.9),
       }
