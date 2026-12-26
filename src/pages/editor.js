@@ -20,10 +20,10 @@ const MAX_HISTORY = 25;
 
 /* ---- Simple Kid-Friendly Themes ---- */
 const COMIC_THEMES = [
-  { id: 'shonen_color', label: '🌈 Súper Colorido', inkColor: '#0a0a0a', pageBg: '#ffffff', borderWidth: 4, headerBg: '#ff6f00', headerText: 'MI HISTORIETA' },
-  { id: 'shojo_soft', label: '🌸 Mágico Pastel', inkColor: '#5c3d6e', pageBg: '#fff8fa', borderWidth: 4, headerBg: '#ec4899', headerText: 'HISTORIA MÁGICA' },
-  { id: 'bw_classic', label: '🖤 Manga Blanco y Negro', inkColor: '#0a0a0a', pageBg: '#ffffff', borderWidth: 5, headerBg: '#111111', headerText: 'MANGA CLÁSICO' },
-  { id: 'cyberpunk_neon', label: '⚡ Futuro Neón', inkColor: '#00e5ff', pageBg: '#0d1117', borderWidth: 4, headerBg: '#1e1b4b', headerText: 'AVENTURA NEÓN' },
+  { id: 'shonen_color', label: '🌈 Súper Colorido', inkColor: '#0f172a', pageBg: '#ffffff', borderWidth: 4, headerBg: '#4f46e5', headerText: 'MI HISTORIETA' },
+  { id: 'shojo_soft', label: '🌸 Mágico Pastel', inkColor: '#6d28d9', pageBg: '#fff8fc', borderWidth: 4, headerBg: '#ec4899', headerText: 'HISTORIA MÁGICA' },
+  { id: 'bw_classic', label: '🖤 Manga Blanco y Negro', inkColor: '#0f172a', pageBg: '#ffffff', borderWidth: 5, headerBg: '#0f172a', headerText: 'MANGA CLÁSICO' },
+  { id: 'cyberpunk_neon', label: '⚡ Futuro Neón', inkColor: '#06b6d4', pageBg: '#0f172a', borderWidth: 4, headerBg: '#312e81', headerText: 'AVENTURA NEÓN' },
 ];
 
 /* ---- Simple Layouts ---- */
@@ -259,23 +259,23 @@ export function renderEditor(navigate) {
   }
 
   main.innerHTML = `
-    <div class="editor-layout" style="display:flex;flex-direction:column;height:calc(100vh - 76px);max-width:1400px;margin:0 auto">
+    <div class="editor-layout">
 
-      <!-- Clean, Simple Top Bar -->
-      <div class="editor-top-bar" style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--surface-container);border-bottom:4px solid ${theme.inkColor};flex-wrap:wrap;gap:10px">
+      <!-- Floating Glass Top Bar -->
+      <div class="editor-top-bar">
         <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:200px">
-          <span style="font-size:1.8rem">📖</span>
+          <span style="width:38px;height:38px;border-radius:12px;background:var(--grad-brand);display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0">📖</span>
           <input type="text" id="comic-title-input" value="${escapeHTML(editorState.comicTitle)}"
                  aria-label="Título de tu historieta"
                  placeholder="Título de tu historieta..."
-                 style="border:2px solid var(--outline-variant);background:#fff;border-radius:12px;padding:6px 12px;font-family:var(--font-comic);font-size:1.3rem;font-weight:900;color:#0a0a0a;letter-spacing:1px;width:100%;max-width:320px"/>
+                 style="border:1.5px solid var(--outline-variant);background:#f8fafc;border-radius:12px;padding:7px 14px;font-family:var(--font-display);font-size:1.05rem;font-weight:700;color:var(--on-surface);width:100%;max-width:320px"/>
         </div>
 
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <button class="btn btn-surface btn-sm squishy" id="undo-btn" title="Deshacer" ${undoStack.length === 0 ? 'disabled style="opacity:0.5"' : ''}>
+          <button class="btn btn-surface btn-sm squishy" id="undo-btn" title="Deshacer" ${undoStack.length === 0 ? 'disabled' : ''}>
             ↩️ Deshacer
           </button>
-          <button class="btn btn-primary btn-sm squishy" id="preview-comic-btn">
+          <button class="btn btn-secondary btn-sm squishy" id="preview-comic-btn">
             👀 Ver Grande
           </button>
           <button class="btn btn-lime btn-sm squishy" id="export-png-btn">
@@ -284,72 +284,73 @@ export function renderEditor(navigate) {
         </div>
       </div>
 
-      <!-- Workspace + 4-Step Side Panel -->
-      <div class="editor-content" style="display:flex;flex:1;overflow:hidden">
+      <!-- Workspace + 4-Step Floating Dock -->
+      <div class="editor-content">
 
-        <!-- Left: Comic Page -->
-        <div class="editor-viewport" style="flex:1;overflow-y:auto;padding:16px;background:#2a2a2a;display:flex;flex-direction:column;align-items:center;gap:10px">
+        <!-- Left: Modern Bright Studio Canvas -->
+        <div class="editor-viewport">
 
-          <!-- Simple Panel Controls Bar -->
-          <div style="width:100%;max-width:900px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:rgba(255,255,255,0.1);padding:8px 12px;border-radius:14px">
+          <!-- Floating Panel Controls Pill Bar -->
+          <div style="width:100%;max-width:900px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:rgba(255,255,255,0.88);backdrop-filter:blur(12px);padding:8px 14px;border-radius:16px;border:1px solid rgba(15,23,42,0.07);box-shadow:var(--shadow-xs)">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-              <span style="color:#fff;font-family:var(--font-display);font-weight:800;font-size:0.8rem">Cuadros:</span>
+              <span style="color:var(--on-surface-variant);font-family:var(--font-display);font-weight:700;font-size:0.8rem">Cuadros:</span>
               ${COMIC_LAYOUTS.map(l => `
-                <button class="tag squishy ${l.id === editorState.currentLayout.id ? 'active' : ''}" data-set-layout="${l.id}" style="font-size:0.75rem;padding:4px 10px">
+                <button class="tag squishy ${l.id === editorState.currentLayout.id ? 'active' : ''}" data-set-layout="${l.id}" style="font-size:0.76rem;padding:5px 11px">
                   ${l.count}
                 </button>
               `).join('')}
-              <button class="tag squishy" id="add-vig-btn" style="font-size:0.75rem;padding:4px 10px;background:#c8f0c8;border-color:#2e7d32;color:#1b5e20">
+              <button class="tag squishy" id="add-vig-btn" style="font-size:0.76rem;padding:5px 11px;background:var(--lime-container);border-color:#a7f3d0;color:#065f46">
                 ➕ Agregar
               </button>
             </div>
 
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-              <span style="color:#ffe174;font-family:var(--font-display);font-weight:800;font-size:0.8rem">
+              <span style="color:var(--primary);font-family:var(--font-display);font-weight:700;font-size:0.8rem">
                 Cuadro ${editorState.selectedVig + 1}:
               </span>
-              <button class="tag squishy" id="dup-vig-btn" style="font-size:0.72rem;padding:4px 8px">📋 Copiar</button>
-              <button class="tag squishy" id="move-left-btn" style="font-size:0.72rem;padding:4px 8px" ${editorState.selectedVig === 0 ? 'disabled' : ''}>←</button>
-              <button class="tag squishy" id="move-right-btn" style="font-size:0.72rem;padding:4px 8px" ${editorState.selectedVig >= editorState.vignettes.length - 1 ? 'disabled' : ''}>→</button>
-              <button class="tag squishy" id="del-vig-btn" style="font-size:0.72rem;padding:4px 8px;color:#c62828" ${editorState.vignettes.length <= 1 ? 'disabled' : ''}>🗑️ Borrar</button>
+              <button class="tag squishy" id="dup-vig-btn" style="font-size:0.74rem;padding:5px 9px">📋 Copiar</button>
+              <button class="tag squishy" id="move-left-btn" style="font-size:0.74rem;padding:5px 9px" ${editorState.selectedVig === 0 ? 'disabled' : ''}>←</button>
+              <button class="tag squishy" id="move-right-btn" style="font-size:0.74rem;padding:5px 9px" ${editorState.selectedVig >= editorState.vignettes.length - 1 ? 'disabled' : ''}>→</button>
+              <button class="tag squishy" id="del-vig-btn" style="font-size:0.74rem;padding:5px 9px;color:var(--error)" ${editorState.vignettes.length <= 1 ? 'disabled' : ''}>🗑️ Borrar</button>
             </div>
           </div>
 
-          <!-- Comic Cover Header -->
-          <div style="width:100%;max-width:900px;background:${theme.headerBg};color:#fff;padding:10px 18px;border-radius:6px 6px 0 0;display:flex;align-items:center;justify-content:space-between;gap:12px">
-            <span id="cover-title-preview" style="font-family:var(--font-comic);font-size:1.55rem;font-weight:900;letter-spacing:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
-              ${escapeHTML(editorState.comicTitle)}
-            </span>
-            <span style="font-family:var(--font-comic);font-size:1rem;background:#fff;color:#000;padding:2px 10px;border-radius:4px;font-weight:900;flex-shrink:0">
-              ${escapeHTML(editorState.comicIssue)}
-            </span>
-          </div>
+          <!-- Comic Cover Sheet -->
+          <div style="width:100%;max-width:900px;border-radius:18px;overflow:hidden;box-shadow:var(--shadow-lg)">
+            <div style="background:${theme.headerBg};color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+              <span id="cover-title-preview" style="font-family:var(--font-comic);font-size:1.6rem;font-weight:900;letter-spacing:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+                ${escapeHTML(editorState.comicTitle)}
+              </span>
+              <span style="font-family:var(--font-display);font-size:0.85rem;background:rgba(255,255,255,0.92);color:#0f172a;padding:3px 12px;border-radius:999px;font-weight:700;flex-shrink:0">
+                ${escapeHTML(editorState.comicIssue)}
+              </span>
+            </div>
 
-          <!-- Comic Page Canvas Container -->
-          <div id="comic-canvas" class="manga-page" style="width:100%;max-width:900px;padding:12px;background:${theme.pageBg};border:${theme.borderWidth}px solid ${theme.inkColor};border-top:none;border-radius:0 0 6px 6px;display:flex;flex-direction:column;gap:10px;min-height:420px;position:relative">
-            <div style="display:flex;flex-wrap:wrap;gap:10px;width:100%">
-              ${renderVignettes(false)}
+            <div id="comic-canvas" class="manga-page" style="padding:14px;background:${theme.pageBg};border-radius:0;box-shadow:none;display:flex;flex-direction:column;gap:10px;min-height:420px;position:relative">
+              <div style="display:flex;flex-wrap:wrap;gap:10px;width:100%">
+                ${renderVignettes(false)}
+              </div>
             </div>
           </div>
 
-          <div style="color:rgba(255,255,255,0.75);font-size:0.78rem;font-family:var(--font-display);font-weight:700;text-align:center">
-            💡 Tocá un cuadro para editarlo · Arrastrá los globos, palabras y objetos con el dedo o el mouse
+          <div style="color:var(--on-surface-variant);font-size:0.78rem;font-family:var(--font-body);font-weight:600;text-align:center">
+            💡 Tocá un cuadro para editarlo · Arrastrá los globos, palabras y objetos donde quieras
           </div>
         </div>
 
-        <!-- Right: 4 Super Clear Kid-Friendly Tabs -->
-        <div class="editor-panel" style="width:370px;background:var(--surface-container-low);border-left:3px solid ${theme.inkColor};display:flex;flex-direction:column">
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px;background:var(--surface-container);border-bottom:2px solid var(--outline-variant)">
+        <!-- Right: 4 Super Clear Floating Inspector Tabs -->
+        <div class="editor-panel">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px;background:#f8fafc;border-bottom:1px solid var(--outline-variant)">
             ${[
               { id: 'Personajes', icon: '🦸', label: 'Personajes' },
               { id: 'Diálogos', icon: '💬', label: 'Diálogos' },
               { id: 'Efectos', icon: '⚡', label: 'Efectos' },
               { id: 'Estilo', icon: '🎨', label: 'Estilo' },
             ].map(tab => `
-              <button class="btn btn-sm ${tab.id === editorState.activeTab ? 'btn-secondary' : 'btn-surface'} squishy"
+              <button class="btn btn-sm ${tab.id === editorState.activeTab ? 'btn-primary' : 'btn-surface'} squishy"
                       data-tab="${tab.id}"
-                      style="padding:8px 4px;font-size:0.72rem;flex-direction:column;gap:2px;border-radius:12px">
-                <span style="font-size:1.15rem">${tab.icon}</span>
+                      style="padding:8px 4px;font-size:0.72rem;flex-direction:column;gap:2px;border-radius:14px">
+                <span style="font-size:1.1rem">${tab.icon}</span>
                 <span>${tab.label}</span>
               </button>
             `).join('')}
@@ -1101,7 +1102,7 @@ function setupEditorEvents() {
       editorState.activeTab = tab.dataset.tab;
       main.querySelectorAll('[data-tab]').forEach(t => {
         const isActive = t.dataset.tab === editorState.activeTab;
-        t.classList.toggle('btn-secondary', isActive);
+        t.classList.toggle('btn-primary', isActive);
         t.classList.toggle('btn-surface', !isActive);
       });
       refreshPanel();

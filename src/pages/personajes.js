@@ -146,16 +146,16 @@ export function renderPersonajes(navigate) {
       ${charState.mode === 'build' ? renderBuildMode() : renderDrawMode()}
 
       <!-- Saved Characters Shelf -->
-      <section style="background:var(--surface-container);padding:16px;border-radius:20px;border:3px solid var(--outline-variant)">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-          <h2 class="text-title" style="color:var(--primary);margin:0;font-size:1.1rem">
+      <section class="studio-card" style="padding:18px 20px">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+          <h2 class="text-title" style="color:var(--on-surface);margin:0;font-size:1.1rem">
             🎒 Mis Personajes Guardados (${backpack.getCharacters().length})
           </h2>
           <button class="btn btn-lime btn-sm squishy" id="go-to-comic-bottom-btn">
-            📖 Paso 2: ¡Hacer mi Historieta! →
+            📖 Paso 2: Hacer mi Historieta →
           </button>
         </div>
-        <div id="backpack-list" style="display:flex;gap:12px;overflow-x:auto;padding-bottom:6px">
+        <div id="backpack-list" style="display:flex;gap:12px;overflow-x:auto;padding:4px 2px 6px">
           ${renderBackpackList()}
         </div>
       </section>
@@ -183,18 +183,18 @@ function renderBuildMode() {
     <div class="personajes-layout" style="display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start">
 
       <!-- Left: Character Preview + Save -->
-      <div style="flex:0 0 360px;max-width:100%;display:flex;flex-direction:column;gap:12px">
-        <div style="background:#fff;border-radius:24px;border:3px solid var(--outline-variant);border-bottom:6px solid var(--outline-variant);padding:12px">
-          <div style="position:relative;width:100%;height:350px;background:radial-gradient(circle at 50% 45%, #fffef5 0%, #f1f5f9 100%);border-radius:16px;overflow:hidden;border:2px solid var(--outline-variant)">
+      <div style="flex:0 0 360px;max-width:100%;display:flex;flex-direction:column;gap:14px">
+        <div class="studio-card" style="padding:14px">
+          <div class="studio-dot-grid" style="position:relative;width:100%;height:350px;border-radius:18px;overflow:hidden;border:1.5px solid var(--outline-variant)">
             <canvas id="personaje-rig-canvas" style="width:100%;height:100%;display:block;cursor:grab;touch-action:none"></canvas>
           </div>
 
           <!-- 4 Simple Pose Buttons -->
-          <div style="margin-top:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+          <div style="margin-top:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
             <button class="tag squishy" data-pose-preset="stand" style="justify-content:center;font-size:0.75rem">🧍 Normal</button>
             <button class="tag squishy" data-pose-preset="wave" style="justify-content:center;font-size:0.75rem">👋 Hola</button>
             <button class="tag squishy" data-pose-preset="run" style="justify-content:center;font-size:0.75rem">🏃 Correr</button>
-            <button class="tag squishy" data-pose-preset="kamehameha" style="justify-content:center;font-size:0.75rem;background:#ffe174">💥 Poder</button>
+            <button class="tag squishy" data-pose-preset="kamehameha" style="justify-content:center;font-size:0.75rem;background:var(--amber-container);border-color:#fde68a;color:#92400e">💥 Poder</button>
           </div>
         </div>
 
@@ -212,13 +212,13 @@ function renderBuildMode() {
           ].map(t => `
             <button class="btn btn-sm ${t.id === charState.activeTab ? 'btn-secondary' : 'btn-surface'} squishy"
                     data-tab-face="${t.id}"
-                    style="padding:10px 8px;font-size:0.82rem;white-space:normal;line-height:1.15">
+                    style="padding:11px 8px;font-size:0.84rem;white-space:normal;line-height:1.15">
               <span>${t.icon} ${t.label}</span>
             </button>
           `).join('')}
         </div>
 
-        <div id="face-tab-panel" style="background:var(--surface-container);padding:18px;border-radius:20px;border:3px solid var(--outline-variant)">
+        <div id="face-tab-panel" class="studio-card" style="padding:18px">
           ${renderTabContent()}
         </div>
       </div>
@@ -233,10 +233,10 @@ function renderDrawMode() {
 
       <!-- Left: Drawing Board -->
       <div style="flex:1;min-width:310px;display:flex;flex-direction:column;gap:12px">
-        <div style="background:#fff;border-radius:24px;border:3px solid var(--outline-variant);border-bottom:6px solid var(--outline-variant);padding:14px">
+        <div class="studio-card" style="padding:16px">
 
           <!-- Simple Drawing Toolbar -->
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
             <div style="display:flex;gap:6px;flex-wrap:wrap">
               <button class="tag squishy ${charState.drawTool === 'brush' ? 'active' : ''}" id="draw-tool-brush">✏️ Pincel</button>
               <button class="tag squishy ${charState.drawTool === 'eraser' ? 'active' : ''}" id="draw-tool-eraser">🧽 Borrador</button>
@@ -244,12 +244,12 @@ function renderDrawMode() {
             </div>
             <div style="display:flex;gap:6px">
               <button class="tag squishy" id="draw-undo-btn">↩️ Deshacer</button>
-              <button class="tag squishy" id="draw-clear-btn" style="color:#c62828">🗑️ Borrar</button>
+              <button class="tag squishy" id="draw-clear-btn" style="color:var(--error)">🗑️ Borrar</button>
             </div>
           </div>
 
           <!-- Canvas Wrapper with optional light silhouette guide -->
-          <div style="position:relative;width:100%;height:380px;background:#ffffff;border-radius:16px;overflow:hidden;border:3px dashed var(--outline-variant)">
+          <div class="studio-dot-grid" style="position:relative;width:100%;height:380px;border-radius:18px;overflow:hidden;border:2px dashed #c7d2fe">
             <svg id="draw-guide-svg" viewBox="0 0 300 360"
                  style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:${charState.showGuide ? '0.18' : '0'};transition:opacity 0.2s">
               <circle cx="150" cy="78" r="42" fill="none" stroke="#64748b" stroke-width="4" stroke-dasharray="8 6"/>
@@ -304,23 +304,23 @@ function renderDrawMode() {
 
 function renderNameRoleAndSave(isDrawMode) {
   return `
-    <div style="background:var(--surface-container);padding:14px;border-radius:20px;border:3px solid var(--outline-variant);display:flex;flex-direction:column;gap:10px">
-      <label for="char-name-input" style="font-family:var(--font-display);font-weight:800;font-size:0.85rem;color:var(--primary)">
-        🏷️ Nombre de tu personaje:
+    <div class="studio-card" style="padding:16px;display:flex;flex-direction:column;gap:12px">
+      <label for="char-name-input" style="font-family:var(--font-display);font-weight:700;font-size:0.88rem;color:var(--on-surface)">
+        🏷️ Nombre de tu personaje
       </label>
       <input type="text" id="char-name-input" value="${escapeHTML(charState.name)}" placeholder="Ej: Súper Sofía, Dragón Azul..."
-             style="width:100%;padding:10px 14px;border:3px solid var(--outline-variant);border-radius:14px;font-family:var(--font-display);font-weight:800;font-size:1rem;background:#fff"/>
+             style="width:100%;padding:11px 14px;border:1.5px solid var(--outline-variant);border-radius:14px;font-family:var(--font-display);font-weight:600;font-size:1rem;background:#f8fafc;color:var(--on-surface)"/>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <button class="tag squishy ${charState.role === 'hero' ? 'active' : ''}" data-set-role="hero" style="justify-content:center;padding:8px">
+        <button class="tag squishy ${charState.role === 'hero' ? 'active' : ''}" data-set-role="hero" style="justify-content:center;padding:9px">
           🦸 Protagonista
         </button>
-        <button class="tag squishy ${charState.role === 'villain' ? 'active' : ''}" data-set-role="villain" style="justify-content:center;padding:8px">
+        <button class="tag squishy ${charState.role === 'villain' ? 'active' : ''}" data-set-role="villain" style="justify-content:center;padding:9px">
           🦹 Antagonista
         </button>
       </div>
 
-      <button class="btn btn-primary btn-lg squishy" id="save-backpack-btn" style="width:100%;font-size:1.05rem">
+      <button class="btn btn-primary btn-lg squishy" id="save-backpack-btn" style="width:100%">
         💾 ${isDrawMode ? 'Guardar mi Dibujo' : 'Guardar Personaje'}
       </button>
 

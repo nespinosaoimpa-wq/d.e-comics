@@ -38,8 +38,8 @@ export function showModal({ title, message, confirmText = '¡Sí!', cancelText =
 }
 
 export function showToast(message, type = 'success') {
-  const colors = { success: 'var(--primary-container)', error: 'var(--error-container)', info: 'var(--secondary-container)' };
-  const icons  = { success: '✨', error: '❌', info: 'ℹ️' };
+  const colors = { success: '#0f172a', error: '#dc2626', info: '#4f46e5' };
+  const icons  = { success: '✨', error: '❌', info: '💡' };
 
   const toast = document.createElement('div');
   toast.style.cssText = `
@@ -48,19 +48,19 @@ export function showToast(message, type = 'success') {
     left: 50%;
     transform: translateX(-50%) translateY(20px);
     background: ${colors[type] || colors.success};
+    color: #ffffff;
     border-radius: 999px;
-    padding: 12px 24px;
+    padding: 11px 22px;
     font-family: var(--font-display);
-    font-weight: 700;
+    font-weight: 600;
     font-size: 0.9rem;
     display: flex;
     align-items: center;
     gap: 8px;
     z-index: 300;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-    border: 2px solid rgba(0,0,0,0.08);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
     opacity: 0;
-    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     white-space: nowrap;
     max-width: 90vw;
   `;
