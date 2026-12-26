@@ -1,12 +1,11 @@
-/* Header Component Pro with SFX */
+/* Header Component — Simple & Kid-Friendly */
 import { triggerSparkleOnElement } from './sparkle.js';
 import { sounds } from '../services/audio.js';
 
 const PAGES = [
-  { id: 'hub',        icon: 'home',        label: 'Hub' },
-  { id: 'personajes', icon: 'face',        label: 'Personajes' },
-  { id: 'animar',     icon: 'movie_edit',  label: 'Animar' },
-  { id: 'editor',     icon: 'auto_stories',label: 'Editor' },
+  { id: 'hub',        icon: 'home',         label: 'Inicio' },
+  { id: 'personajes', icon: 'face',         label: 'Personajes' },
+  { id: 'editor',     icon: 'auto_stories', label: 'Historietas' },
 ];
 
 export function renderHeader(activePage, navigate) {
@@ -14,7 +13,7 @@ export function renderHeader(activePage, navigate) {
   if (!header) return;
 
   header.innerHTML = `
-    <a class="header-logo squishy" id="logo-btn" href="#hub" aria-label="Ir al Hub Creativo">
+    <a class="header-logo squishy" id="logo-btn" href="#hub" aria-label="Ir al Inicio">
       <span class="material-symbols-outlined logo-icon icon-filled" style="color:var(--primary);font-size:32px">auto_fix_high</span>
       <span class="header-logo-text">Chispa Creativa</span>
     </a>
@@ -31,16 +30,12 @@ export function renderHeader(activePage, navigate) {
     </nav>
 
     <div class="header-actions" style="display:flex;align-items:center;gap:12px">
-      <button class="btn btn-icon btn-surface squishy" id="audio-toggle-btn" title="Activar/Desactivar Sonidos" aria-label="Sonido">
-        <span class="material-symbols-outlined icon-filled" id="audio-icon">volume_up</span>
+      <button class="btn btn-icon btn-surface squishy" id="audio-toggle-btn" title="Sonido" aria-label="Activar o desactivar sonido">
+        <span class="material-symbols-outlined icon-filled" id="audio-icon">${sounds.muted ? 'volume_off' : 'volume_up'}</span>
       </button>
-      <div class="avatar squishy" id="avatar-btn" role="button" tabindex="0" title="Mi Perfil">
-        🦊
-      </div>
     </div>
   `;
 
-  // Navigation clicks
   header.querySelectorAll('[data-page]').forEach(btn => {
     btn.addEventListener('click', () => {
       sounds.playPop();
@@ -48,7 +43,6 @@ export function renderHeader(activePage, navigate) {
     });
   });
 
-  // Logo click
   header.querySelector('#logo-btn')?.addEventListener('click', (e) => {
     e.preventDefault();
     sounds.playSparkle();
@@ -56,7 +50,6 @@ export function renderHeader(activePage, navigate) {
     navigate('hub');
   });
 
-  // Audio Toggle
   header.querySelector('#audio-toggle-btn')?.addEventListener('click', () => {
     sounds.muted = !sounds.muted;
     const icon = header.querySelector('#audio-icon');

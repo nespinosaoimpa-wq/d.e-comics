@@ -1,11 +1,10 @@
-/* Bottom Navigation Bar (Mobile) Pro with SFX */
+/* Bottom Navigation Bar (Mobile) — Simple & Kid-Friendly */
 import { sounds } from '../services/audio.js';
 
 const PAGES = [
-  { id: 'hub',        icon: 'home',         label: 'Hub' },
+  { id: 'hub',        icon: 'home',         label: 'Inicio' },
   { id: 'personajes', icon: 'face',         label: 'Personajes' },
-  { id: 'animar',     icon: 'movie_edit',   label: 'Animar' },
-  { id: 'editor',     icon: 'auto_stories', label: 'Editor' },
+  { id: 'editor',     icon: 'auto_stories', label: 'Historietas' },
 ];
 
 export function renderNavbar(activePage, navigate) {

@@ -981,3 +981,67 @@ body {
     max-height: 460px;
   }
 }
+
+/* --- Kid-Friendly Tactile Controls --- */
+.kid-mode-switch {
+  display: flex;
+  gap: 8px;
+  background: var(--surface-container);
+  padding: 6px;
+  border-radius: var(--radius-full);
+  border: 3px solid var(--outline-variant);
+  flex-wrap: wrap;
+}
+
+.kid-section-label {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.92rem;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+
+.kid-option-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+  gap: 8px;
+}
+
+.kid-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 6px;
+  background: #ffffff;
+  border: 3px solid var(--outline-variant);
+  border-bottom: 5px solid var(--outline-variant);
+  border-radius: 14px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.78rem;
+  color: var(--on-surface);
+  cursor: pointer;
+  text-align: center;
+}
+.kid-card.selected {
+  background: var(--secondary-fixed);
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 3px rgba(0, 186, 255, 0.35);
+}
+
+.kid-color-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.kid-color-dot.active {
+  transform: scale(1.16);
+  border-color: #111111 !important;
+  box-shadow: 0 0 0 3px var(--primary-container);
+}

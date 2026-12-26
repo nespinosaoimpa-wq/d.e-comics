@@ -1,6 +1,7 @@
 /* ============================================
-   CHISPA CREATIVA — Editor de Cómics MANGA PRO
-   Producción de Historietas con Calidad Manga Profesional
+   CHISPA CREATIVA — Creador de Historietas Infantil
+   Súper intuitivo: elegí Protagonista y Antagonista,
+   agregá diálogos, fondos y efectos, y guardá tu cómic.
    ============================================ */
 
 import { triggerSparkleOnElement } from '../components/sparkle.js';
@@ -8,96 +9,80 @@ import { showToast, showModal } from '../components/modal.js';
 import { sounds } from '../services/audio.js';
 import { backpack } from '../services/character-backpack.js';
 import { renderMascot } from '../components/mascot.js';
-import { renderSkeleton, getPresetPoses, getClosestJoint, moveJoint } from '../services/skeletal-rig.js';
-import { MANGA_BACKGROUNDS, renderMangaBackground } from '../services/manga-backgrounds.js';
-import { MANGA_EFFECTS, renderMangaEffect } from '../services/manga-fx.js';
+import { getPresetPoses, getClosestJoint, moveJoint } from '../services/skeletal-rig.js';
+import { renderCharacterOnPanel } from '../services/character-renderer.js';
+import { renderMangaBackground } from '../services/manga-backgrounds.js';
+import { renderMangaEffect } from '../services/manga-fx.js';
 import { exportComicToPNG } from '../services/comic-exporter.js';
 
-const STORAGE_KEY = 'chispa_comic_editor_v1';
+const STORAGE_KEY = 'chispa_comic_editor_v2';
 const MAX_HISTORY = 25;
 
-/* ---- Manga Styles & Themes ---- */
-const MANGA_THEMES = [
-  { id: 'bw_classic', label: '🖤 B/N Manga Clásico', inkColor: '#0a0a0a', pageBg: '#fff', borderWidth: 5, headerBg: '#0a0a0a', headerText: 'MANGA CLÁSICO' },
-  { id: 'shonen_color', label: '💥 Shonen a Color', inkColor: '#0a0a0a', pageBg: '#fff', borderWidth: 4, headerBg: '#ff6f00', headerText: 'SHONEN ACTION' },
-  { id: 'seinen_dark', label: '🌑 Seinen Oscuro', inkColor: '#111', pageBg: '#f5f0e8', borderWidth: 6, headerBg: '#1a1a1a', headerText: 'SEINEN DARK' },
-  { id: 'cyberpunk_neon', label: '🕶️ Cyberpunk Neón', inkColor: '#00e5ff', pageBg: '#0d1117', borderWidth: 3, headerBg: '#0d1117', headerText: 'CYBER•PUNK' },
-  { id: 'shojo_soft', label: '🌸 Shōjo Delicado', inkColor: '#5c3d6e', pageBg: '#fff8fa', borderWidth: 3, headerBg: '#e91e8c', headerText: 'SHŌJO ROMANCE' },
-  { id: 'marvel_action', label: '🔴 Marvel Action', inkColor: '#0a0a0a', pageBg: '#fff', borderWidth: 5, headerBg: '#e52521', headerText: 'MARVEL COMICS' },
-  { id: 'dc_dark', label: '🔵 DC Dark Knight', inkColor: '#0a0a0a', pageBg: '#fff', borderWidth: 5, headerBg: '#0055ff', headerText: 'DC COMICS' },
+/* ---- Simple Kid-Friendly Themes ---- */
+const COMIC_THEMES = [
+  { id: 'shonen_color', label: '🌈 Súper Colorido', inkColor: '#0a0a0a', pageBg: '#ffffff', borderWidth: 4, headerBg: '#ff6f00', headerText: 'MI HISTORIETA' },
+  { id: 'shojo_soft', label: '🌸 Mágico Pastel', inkColor: '#5c3d6e', pageBg: '#fff8fa', borderWidth: 4, headerBg: '#ec4899', headerText: 'HISTORIA MÁGICA' },
+  { id: 'bw_classic', label: '🖤 Manga Blanco y Negro', inkColor: '#0a0a0a', pageBg: '#ffffff', borderWidth: 5, headerBg: '#111111', headerText: 'MANGA CLÁSICO' },
+  { id: 'cyberpunk_neon', label: '⚡ Futuro Neón', inkColor: '#00e5ff', pageBg: '#0d1117', borderWidth: 4, headerBg: '#1e1b4b', headerText: 'AVENTURA NEÓN' },
 ];
 
-const PANEL_BORDERS = [
-  { id: 'manga-heavy', label: '▬ Tinta Pesada' },
-  { id: 'manga-double', label: '▣ Borde Doble' },
-  { id: 'manga-broken', label: '⚡ Borde Roto' },
-  { id: 'manga-diagonal', label: '◇ Diagonal' },
-  { id: 'manga-bleed', label: '▢ Sin Borde (Bleed)' },
-  { id: 'manga-fragment', label: '💥 Fragmentado' },
-];
-
-const PAGE_TEXTURES = [
-  { id: 'clean', label: '⬜ Blanco Limpio' },
-  { id: 'textured', label: '📋 Papel Textura' },
-  { id: 'aged', label: '📜 Papel Antiguo' },
-  { id: 'kraft', label: '📦 Papel Kraft' },
-];
-
-const MANGA_LAYOUTS = [
-  { id: 'classic_4', label: '📖 Clásico 4 Paneles', count: 4, structure: 'grid-2x2' },
-  { id: 'manga_6', label: '📚 Manga 6 Paneles', count: 6, structure: 'manga-classic' },
-  { id: 'splash_full', label: '💥 Splash Page', count: 1, structure: 'splash' },
-  { id: 'action_3', label: '⚔️ Acción 3 Paneles', count: 3, structure: 'action-cascade' },
-  { id: 'impact_focus', label: '🎯 Impacto + Detalle', count: 3, structure: 'impact-focus' },
-  { id: 'closeup_strip', label: '👁️ Close-Up Strip', count: 4, structure: 'closeup-strip' },
-  { id: 'battle_spread', label: '⚡ Batalla Épica', count: 5, structure: 'battle-spread' },
-  { id: 'storyboard_8', label: '🎬 Storyboard 8', count: 8, structure: 'storyboard' },
+/* ---- Simple Layouts ---- */
+const COMIC_LAYOUTS = [
+  { id: 'splash_full', label: '1 Cuadro Grande', count: 1, structure: 'splash' },
+  { id: 'two_panels', label: '2 Cuadros', count: 2, structure: 'grid-2x2' },
+  { id: 'impact_focus', label: '3 Cuadros', count: 3, structure: 'impact-focus' },
+  { id: 'classic_4', label: '4 Cuadros', count: 4, structure: 'grid-2x2' },
 ];
 
 const BUBBLE_TYPES = [
-  { id: 'speech', label: '💬 Diálogo', cssClass: 'manga-bubble--speech' },
-  { id: 'thought', label: '💭 Pensamiento', cssClass: 'manga-bubble--thought' },
-  { id: 'shout', label: '💥 ¡Grito!', cssClass: 'manga-bubble--shout' },
-  { id: 'whisper', label: '🤫 Susurro', cssClass: 'manga-bubble--whisper' },
-  { id: 'narration', label: '📖 Narración', cssClass: 'manga-bubble--narration' },
+  { id: 'speech', label: '💬 Dice', cssClass: 'manga-bubble--speech' },
+  { id: 'thought', label: '💭 Piensa', cssClass: 'manga-bubble--thought' },
+  { id: 'shout', label: '💥 ¡Grita!', cssClass: 'manga-bubble--shout' },
+  { id: 'narration', label: '📖 Historia', cssClass: 'manga-bubble--narration' },
 ];
 
-const MANGA_SFX = [
+const KID_BACKGROUNDS = [
+  { id: 'city_sunset', label: 'Atardecer' },
+  { id: 'city_night', label: 'Ciudad Noche' },
+  { id: 'space_cosmic', label: 'Espacio' },
+  { id: 'forest_dark', label: 'Bosque Mágico' },
+  { id: 'battle_arena', label: 'Arena Batalla' },
+  { id: 'battle_explosion', label: 'Explosión' },
+  { id: 'volcano_lair', label: 'Volcán' },
+  { id: 'ocean_dramatic', label: 'Océano' },
+  { id: 'dojo_interior', label: 'Dojo' },
+  { id: 'speed_radial', label: 'Velocidad' },
+];
+
+const KID_EFFECTS = [
+  { id: 'speed_lines_radial', label: 'Acción', icon: '〰️' },
+  { id: 'energy_lightning', label: 'Rayos', icon: '⚡' },
+  { id: 'energy_aura_fire', label: 'Fuego', icon: '🔥' },
+  { id: 'impact_shockwave', label: 'Choque', icon: '💥' },
+  { id: 'atmosphere_rain', label: 'Lluvia', icon: '🌧️' },
+  { id: 'atmosphere_embers', label: 'Chispas', icon: '✨' },
+];
+
+const KID_SFX = [
   { label: '¡BOOM!', text: '¡BOOM!', style: 'impact', color: '#ff1744' },
-  { label: '¡CRACK!', text: '¡CRACK!', style: 'impact', color: '#ff9100' },
-  { label: '¡SLASH!', text: '¡SLASH!', style: 'impact', color: '#fff' },
-  { label: '¡THWACK!', text: '¡THWACK!', style: 'impact', color: '#ffd500' },
-  { label: '¡KAMEHAMEHA!', text: '¡KAMEHAMEHA!', style: 'energy', color: '#00e5ff' },
-  { label: '¡ONE PUNCH!', text: '¡ONE PUNCH!', style: 'energy', color: '#ff1744' },
-  { label: 'WHOOSH', text: 'WHOOSH', style: 'subtle', color: '#fff' },
   { label: '¡ZAP!', text: '¡ZAP!', style: 'impact', color: '#ffd500' },
-  { label: '¡CLANG!', text: '¡CLANG!', style: 'impact', color: '#ccc' },
-  { label: '...', text: '...', style: 'subtle', color: '#fff' },
+  { label: '¡POW!', text: '¡POW!', style: 'impact', color: '#ff9100' },
+  { label: '¡CRACK!', text: '¡CRACK!', style: 'impact', color: '#ffffff' },
+  { label: '¡MAGIA!', text: '¡MAGIA!', style: 'energy', color: '#00e5ff' },
+  { label: 'WHOOSH', text: 'WHOOSH', style: 'subtle', color: '#ffe174' },
 ];
 
-const ITEMS_AND_OBJECTS = [
-  { label: 'Rayo Kamehameha', emoji: '💥' },
-  { label: 'Carta Mágica', emoji: '🃏' },
-  { label: 'Katana Ninja', emoji: '🗡️' },
-  { label: 'Escudo Héroe', emoji: '🛡️' },
-  { label: 'Martillo Trueno', emoji: '🔨' },
-  { label: 'Rayo Cósmico', emoji: '⚡' },
-  { label: 'Bola de Fuego', emoji: '🔥' },
-  { label: 'Orbe de Ki', emoji: '🔮' },
-  { label: 'Cohete Espacial', emoji: '🚀' },
-  { label: 'Gema Infinita', emoji: '💎' },
+const KID_STICKERS = [
+  { label: 'Espada', emoji: '⚔️' },
+  { label: 'Varita', emoji: '🪄' },
+  { label: 'Escudo', emoji: '🛡️' },
+  { label: 'Rayo', emoji: '⚡' },
+  { label: 'Fuego', emoji: '🔥' },
+  { label: 'Estrella', emoji: '⭐' },
+  { label: 'Dragón', emoji: '🐉' },
+  { label: 'Unicornio', emoji: '🦄' },
 ];
 
-const ANIMALS_AND_PETS = [
-  { label: 'Dragón Shenron', emoji: '🐉' },
-  { label: 'Dinosaurio T-Rex', emoji: '🦖' },
-  { label: 'Unicornio Mágico', emoji: '🦄' },
-  { label: 'Gato Ninja', emoji: '🐱' },
-  { label: 'Búho Sabio', emoji: '🦉' },
-  { label: 'León Rey', emoji: '🦁' },
-];
-
-/* ---- Utilities ---- */
 function escapeHTML(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -115,19 +100,16 @@ function getDefaultState() {
   return {
     vignettes: [],
     selectedVig: 0,
-    activeTab: 'Fondos',
-    currentTheme: MANGA_THEMES[1], // Shonen a Color
-    currentLayout: MANGA_LAYOUTS[0],
+    activeTab: 'Personajes', // 'Personajes' | 'Diálogos' | 'Efectos' | 'Estilo'
+    currentTheme: COMIC_THEMES[0],
+    currentLayout: COMIC_LAYOUTS[3], // 4 Cuadros
     panelBorder: 'manga-heavy',
     pageTexture: 'clean',
-    comicTitle: '¡BATALLA ÉPICA!',
+    comicTitle: '¡MI GRAN AVENTURA!',
     comicIssue: 'Nº 1',
-    msg1: '¡Prepárate para el combate!',
-    msg2: '¡No me subestimes!',
-    bubbleType1: 'speech',
-    bubbleType2: 'shout',
-    customSfxText: '¡POW!',
-    customSfxStyle: 'impact',
+    draftBubbleText: '',
+    draftBubbleType: 'speech',
+    customSfxText: '¡SUPER!',
     customSfxColor: '#ffd500',
     activeJoint: null,
     activeJointTarget: null,
@@ -139,6 +121,7 @@ let editorState = getDefaultState();
 let undoStack = [];
 let hasLoadedFromStorage = false;
 let saveTimer = null;
+let navigateFn = () => {};
 
 function persistState() {
   try {
@@ -147,15 +130,11 @@ function persistState() {
       selectedVig: editorState.selectedVig,
       themeId: editorState.currentTheme.id,
       layoutId: editorState.currentLayout.id,
-      panelBorder: editorState.panelBorder,
-      pageTexture: editorState.pageTexture,
       comicTitle: editorState.comicTitle,
       comicIssue: editorState.comicIssue,
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
-  } catch {
-    // Ignore storage quota or private mode errors
-  }
+  } catch { /* ignore */ }
 }
 
 function scheduleSave() {
@@ -174,17 +153,13 @@ function loadStateFromStorage() {
       editorState.vignettes = saved.vignettes;
       editorState.selectedVig = Math.min(saved.selectedVig || 0, saved.vignettes.length - 1);
     }
-    const theme = MANGA_THEMES.find(t => t.id === saved.themeId);
+    const theme = COMIC_THEMES.find(t => t.id === saved.themeId);
     if (theme) editorState.currentTheme = theme;
-    const layout = MANGA_LAYOUTS.find(l => l.id === saved.layoutId);
+    const layout = COMIC_LAYOUTS.find(l => l.id === saved.layoutId);
     if (layout) editorState.currentLayout = layout;
-    if (saved.panelBorder) editorState.panelBorder = saved.panelBorder;
-    if (saved.pageTexture) editorState.pageTexture = saved.pageTexture;
     if (typeof saved.comicTitle === 'string') editorState.comicTitle = saved.comicTitle;
     if (typeof saved.comicIssue === 'string') editorState.comicIssue = saved.comicIssue;
-  } catch {
-    // Ignore corrupted storage
-  }
+  } catch { /* ignore */ }
 }
 
 function pushUndoSnapshot() {
@@ -193,8 +168,6 @@ function pushUndoSnapshot() {
     selectedVig: editorState.selectedVig,
     themeId: editorState.currentTheme.id,
     layoutId: editorState.currentLayout.id,
-    panelBorder: editorState.panelBorder,
-    pageTexture: editorState.pageTexture,
     comicTitle: editorState.comicTitle,
     comicIssue: editorState.comicIssue,
   });
@@ -204,43 +177,43 @@ function pushUndoSnapshot() {
 
 function performUndo() {
   if (undoStack.length === 0) {
-    showToast('No hay más acciones para deshacer', 'info');
+    showToast('No hay nada para deshacer', 'info');
     return;
   }
   const snap = undoStack.pop();
   editorState.vignettes = snap.vignettes;
   editorState.selectedVig = Math.min(snap.selectedVig, Math.max(0, snap.vignettes.length - 1));
-  editorState.currentTheme = MANGA_THEMES.find(t => t.id === snap.themeId) || editorState.currentTheme;
-  editorState.currentLayout = MANGA_LAYOUTS.find(l => l.id === snap.layoutId) || editorState.currentLayout;
-  editorState.panelBorder = snap.panelBorder;
-  editorState.pageTexture = snap.pageTexture;
+  editorState.currentTheme = COMIC_THEMES.find(t => t.id === snap.themeId) || editorState.currentTheme;
+  editorState.currentLayout = COMIC_LAYOUTS.find(l => l.id === snap.layoutId) || editorState.currentLayout;
   editorState.comicTitle = snap.comicTitle;
   editorState.comicIssue = snap.comicIssue;
   persistState();
-  renderEditor();
-  showToast('Acción deshecha ↩️', 'info');
+  renderEditor(navigateFn);
+  showToast('Listo, deshecho ↩️', 'info');
 }
 
 function createVignette(num) {
   const myChars = backpack.getCharacters();
-  const char1 = myChars.length > 0 ? deepClone(myChars[0]) : null;
-  const char2 = (num % 2 === 0 && myChars.length > 1) ? deepClone(myChars[1]) : null;
-  const bgIdx = (num - 1) % MANGA_BACKGROUNDS.length;
+  const heroes = myChars.filter(c => c.role !== 'villain');
+  const villains = myChars.filter(c => c.role === 'villain');
+  const char1 = heroes[0] ? deepClone(heroes[0]) : (myChars[0] ? deepClone(myChars[0]) : null);
+  const char2 = villains[0] ? deepClone(villains[0]) : (myChars[1] ? deepClone(myChars[1]) : null);
+  const bgIdx = (num - 1) % KID_BACKGROUNDS.length;
 
   return {
     id: Date.now() + num,
-    background: MANGA_BACKGROUNDS[bgIdx].id,
+    background: KID_BACKGROUNDS[bgIdx].id,
     charLeft: char1,
-    charRight: char2,
+    charRight: num % 2 === 0 ? char2 : null,
     poseLeft: null,
     poseRight: null,
+    flipLeft: false,
+    flipRight: false,
     refW: null,
     refH: null,
     items: [],
-    bubbles: num === 1 ? [
-      { text: '¡Prepárate!', type: 'speech', x: 8, y: 12 },
-    ] : [],
-    activeEffects: num <= 2 ? ['drama_vignette'] : [],
+    bubbles: num === 1 ? [{ text: '¡Empieza la aventura!', type: 'speech', x: 8, y: 12 }] : [],
+    activeEffects: [],
     sfx: [],
   };
 }
@@ -266,183 +239,140 @@ function flipPoseHorizontally(pose, centerX) {
   return flipped;
 }
 
-/* ---- Layout Sizing Engine ---- */
-function getVignetteLayoutStyle(i, _total, structure) {
-  const base = { flex: '1 1 calc(50% - 8px)', minHeight: '270px', minWidth: '240px', transform: 'none' };
-
-  switch (structure) {
-    case 'splash':
-      return { ...base, flex: '1 1 100%', minHeight: '500px' };
-
-    case 'grid-2x2':
-      return { ...base, flex: '1 1 calc(50% - 8px)', minHeight: '270px' };
-
-    case 'manga-classic':
-      if (i === 0) return { ...base, flex: '1 1 60%', minHeight: '300px' };
-      if (i === 1) return { ...base, flex: '1 1 38%', minHeight: '300px' };
-      if (i === 2) return { ...base, flex: '1 1 33%', minHeight: '250px' };
-      if (i === 3) return { ...base, flex: '1 1 33%', minHeight: '250px' };
-      if (i === 4) return { ...base, flex: '1 1 33%', minHeight: '250px' };
-      return { ...base, flex: '1 1 100%', minHeight: '200px' };
-
-    case 'action-cascade':
-      if (i === 0) return { ...base, flex: '1 1 55%', minHeight: '320px', transform: 'rotate(-1deg)' };
-      if (i === 1) return { ...base, flex: '1 1 43%', minHeight: '320px', transform: 'rotate(1deg)' };
-      return { ...base, flex: '1 1 100%', minHeight: '220px', transform: 'rotate(-0.5deg)' };
-
-    case 'impact-focus':
-      if (i === 0) return { ...base, flex: '1 1 100%', minHeight: '380px' };
-      return { ...base, flex: '1 1 calc(50% - 8px)', minHeight: '200px' };
-
-    case 'closeup-strip':
-      if (i === 0) return { ...base, flex: '1 1 100%', minHeight: '200px' };
-      return { ...base, flex: '1 1 calc(33% - 8px)', minHeight: '260px' };
-
-    case 'battle-spread':
-      if (i === 0) return { ...base, flex: '1 1 65%', minHeight: '340px' };
-      if (i === 1) return { ...base, flex: '1 1 33%', minHeight: '340px' };
-      if (i === 2) return { ...base, flex: '1 1 33%', minHeight: '240px', transform: 'rotate(-1.5deg)' };
-      if (i === 3) return { ...base, flex: '1 1 33%', minHeight: '240px' };
-      return { ...base, flex: '1 1 33%', minHeight: '240px', transform: 'rotate(1.5deg)' };
-
-    case 'storyboard':
-      return { ...base, flex: '1 1 calc(25% - 12px)', minHeight: '200px', minWidth: '180px' };
-
-    default:
-      return base;
-  }
+function getVignetteLayoutStyle(i, structure) {
+  if (structure === 'splash') return { flex: '1 1 100%', minHeight: '440px', minWidth: '240px' };
+  if (structure === 'impact-focus' && i === 0) return { flex: '1 1 100%', minHeight: '320px', minWidth: '240px' };
+  return { flex: '1 1 calc(50% - 8px)', minHeight: '260px', minWidth: '230px' };
 }
 
 /* ---- Main Render ---- */
-export function renderEditor() {
+export function renderEditor(navigate) {
+  if (navigate) navigateFn = navigate;
   loadStateFromStorage();
 
   const main = document.getElementById('app-main');
   const theme = editorState.currentTheme;
 
   if (editorState.vignettes.length === 0) {
-    const layout = editorState.currentLayout;
-    editorState.vignettes = Array.from({ length: layout.count }, (_, i) => createVignette(i + 1));
+    editorState.vignettes = Array.from({ length: editorState.currentLayout.count }, (_, i) => createVignette(i + 1));
     scheduleSave();
   }
 
-  const textureClass = editorState.pageTexture === 'clean' ? '' : `manga-page--${editorState.pageTexture}`;
-
   main.innerHTML = `
-    <div class="editor-layout" style="display:flex;flex-direction:column;height:calc(100vh - 120px);max-width:1440px;margin:0 auto">
+    <div class="editor-layout" style="display:flex;flex-direction:column;height:calc(100vh - 76px);max-width:1400px;margin:0 auto">
 
-      <!-- Top Bar -->
-      <div class="editor-top-bar" style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--surface-container);border-bottom:4px solid ${theme.inkColor};flex-wrap:wrap;gap:8px">
-        <div style="display:flex;align-items:center;gap:10px;min-width:0">
-          <span style="font-size:1.7rem">📖</span>
-          <div style="display:flex;flex-direction:column;min-width:0">
-            <h1 class="text-title" style="color:${theme.headerBg};margin:0;font-size:0.8rem;letter-spacing:0.5px">MANGA STUDIO PRO</h1>
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-              <input type="text" id="comic-title-input" value="${escapeHTML(editorState.comicTitle)}"
-                     aria-label="Título de la historieta"
-                     style="border:none;background:none;font-family:var(--font-comic);font-size:1.25rem;font-weight:900;color:${theme.inkColor};cursor:text;letter-spacing:1px;max-width:220px" title="Editar título"/>
-              <input type="text" id="comic-issue-input" value="${escapeHTML(editorState.comicIssue)}"
-                     aria-label="Número de edición"
-                     style="width:58px;border:2px solid var(--outline-variant);border-radius:6px;background:#fff;font-family:var(--font-comic);font-size:0.85rem;font-weight:900;color:#0a0a0a;text-align:center;padding:2px 4px" title="Editar número"/>
-            </div>
-          </div>
+      <!-- Clean, Simple Top Bar -->
+      <div class="editor-top-bar" style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--surface-container);border-bottom:4px solid ${theme.inkColor};flex-wrap:wrap;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:200px">
+          <span style="font-size:1.8rem">📖</span>
+          <input type="text" id="comic-title-input" value="${escapeHTML(editorState.comicTitle)}"
+                 aria-label="Título de tu historieta"
+                 placeholder="Título de tu historieta..."
+                 style="border:2px solid var(--outline-variant);background:#fff;border-radius:12px;padding:6px 12px;font-family:var(--font-comic);font-size:1.3rem;font-weight:900;color:#0a0a0a;letter-spacing:1px;width:100%;max-width:320px"/>
         </div>
 
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <select id="layout-select" aria-label="Plantilla de paneles" style="padding:6px 10px;border-radius:999px;border:2px solid var(--outline-variant);font-family:var(--font-display);font-weight:800;font-size:0.75rem;cursor:pointer;background:#fff">
-            ${MANGA_LAYOUTS.map(l => `
-              <option value="${l.id}" ${l.id === editorState.currentLayout.id ? 'selected' : ''}>${l.label}</option>
-            `).join('')}
-          </select>
-
-          <button class="btn btn-surface btn-sm squishy" id="undo-btn" title="Deshacer (Ctrl+Z)" ${undoStack.length === 0 ? 'disabled style="opacity:0.55"' : ''}>
-            ↩️
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-surface btn-sm squishy" id="undo-btn" title="Deshacer" ${undoStack.length === 0 ? 'disabled style="opacity:0.5"' : ''}>
+            ↩️ Deshacer
           </button>
-
-          <button class="btn btn-lime btn-sm squishy" id="add-vig-btn" title="Añadir panel nuevo">
-            + Panel
-          </button>
-
-          <button class="btn btn-surface btn-sm squishy" id="dup-vig-btn" title="Duplicar panel seleccionado">
-            📋
-          </button>
-
-          <button class="btn btn-surface btn-sm squishy" id="move-left-btn" title="Mover panel a la izquierda" ${editorState.selectedVig === 0 ? 'disabled style="opacity:0.5"' : ''}>
-            ←
-          </button>
-
-          <button class="btn btn-surface btn-sm squishy" id="move-right-btn" title="Mover panel a la derecha" ${editorState.selectedVig >= editorState.vignettes.length - 1 ? 'disabled style="opacity:0.5"' : ''}>
-            →
-          </button>
-
-          <button class="btn btn-danger btn-sm squishy" id="del-vig-btn" title="Eliminar panel seleccionado" ${editorState.vignettes.length <= 1 ? 'disabled style="opacity:0.5"' : ''}>
-            🗑️
-          </button>
-
-          <button class="btn btn-secondary btn-sm squishy" id="export-png-btn" title="Descargar historieta como PNG">
-            💾 PNG
-          </button>
-
           <button class="btn btn-primary btn-sm squishy" id="preview-comic-btn">
-            📖 Vista Previa
+            👀 Ver Grande
           </button>
-
-          <button class="btn btn-surface btn-sm squishy" id="reset-comic-btn" title="Crear una historieta nueva">
-            ✨ Nuevo
+          <button class="btn btn-lime btn-sm squishy" id="export-png-btn">
+            💾 Guardar Foto
           </button>
         </div>
       </div>
 
-      <!-- Comic Book Workspace & Sidebar -->
+      <!-- Workspace + 4-Step Side Panel -->
       <div class="editor-content" style="display:flex;flex:1;overflow:hidden">
 
-        <!-- Comic Page Viewport -->
-        <div class="editor-viewport" style="flex:1;overflow-y:auto;padding:20px;background:#2a2a2a;display:flex;flex-direction:column;align-items:center">
+        <!-- Left: Comic Page -->
+        <div class="editor-viewport" style="flex:1;overflow-y:auto;padding:16px;background:#2a2a2a;display:flex;flex-direction:column;align-items:center;gap:10px">
 
-          <!-- Comic Cover Header Banner -->
-          <div style="width:100%;max-width:940px;background:${theme.headerBg};color:#fff;padding:10px 18px;border-radius:4px 4px 0 0;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 4px 12px rgba(0,0,0,0.4)">
-            <span style="font-family:var(--font-comic);font-size:1.45rem;font-weight:900;letter-spacing:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHTML(theme.headerText)} — <span id="cover-title-preview">${escapeHTML(editorState.comicTitle)}</span></span>
-            <span id="cover-issue-preview" style="font-family:var(--font-comic);font-size:1.1rem;background:#fff;color:#000;padding:2px 10px;border-radius:2px;font-weight:900;flex-shrink:0">${escapeHTML(editorState.comicIssue)}</span>
+          <!-- Simple Panel Controls Bar -->
+          <div style="width:100%;max-width:900px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:rgba(255,255,255,0.1);padding:8px 12px;border-radius:14px">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span style="color:#fff;font-family:var(--font-display);font-weight:800;font-size:0.8rem">Cuadros:</span>
+              ${COMIC_LAYOUTS.map(l => `
+                <button class="tag squishy ${l.id === editorState.currentLayout.id ? 'active' : ''}" data-set-layout="${l.id}" style="font-size:0.75rem;padding:4px 10px">
+                  ${l.count}
+                </button>
+              `).join('')}
+              <button class="tag squishy" id="add-vig-btn" style="font-size:0.75rem;padding:4px 10px;background:#c8f0c8;border-color:#2e7d32;color:#1b5e20">
+                ➕ Agregar
+              </button>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span style="color:#ffe174;font-family:var(--font-display);font-weight:800;font-size:0.8rem">
+                Cuadro ${editorState.selectedVig + 1}:
+              </span>
+              <button class="tag squishy" id="dup-vig-btn" style="font-size:0.72rem;padding:4px 8px">📋 Copiar</button>
+              <button class="tag squishy" id="move-left-btn" style="font-size:0.72rem;padding:4px 8px" ${editorState.selectedVig === 0 ? 'disabled' : ''}>←</button>
+              <button class="tag squishy" id="move-right-btn" style="font-size:0.72rem;padding:4px 8px" ${editorState.selectedVig >= editorState.vignettes.length - 1 ? 'disabled' : ''}>→</button>
+              <button class="tag squishy" id="del-vig-btn" style="font-size:0.72rem;padding:4px 8px;color:#c62828" ${editorState.vignettes.length <= 1 ? 'disabled' : ''}>🗑️ Borrar</button>
+            </div>
           </div>
 
-          <!-- Manga Page Container -->
-          <div id="comic-canvas" class="manga-page ${textureClass}" style="width:100%;max-width:940px;padding:12px;border:${theme.borderWidth}px solid ${theme.inkColor};border-top:none;border-radius:0 0 4px 4px;display:flex;flex-direction:column;gap:10px;min-height:480px;position:relative">
+          <!-- Comic Cover Header -->
+          <div style="width:100%;max-width:900px;background:${theme.headerBg};color:#fff;padding:10px 18px;border-radius:6px 6px 0 0;display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <span id="cover-title-preview" style="font-family:var(--font-comic);font-size:1.55rem;font-weight:900;letter-spacing:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+              ${escapeHTML(editorState.comicTitle)}
+            </span>
+            <span style="font-family:var(--font-comic);font-size:1rem;background:#fff;color:#000;padding:2px 10px;border-radius:4px;font-weight:900;flex-shrink:0">
+              ${escapeHTML(editorState.comicIssue)}
+            </span>
+          </div>
+
+          <!-- Comic Page Canvas Container -->
+          <div id="comic-canvas" class="manga-page" style="width:100%;max-width:900px;padding:12px;background:${theme.pageBg};border:${theme.borderWidth}px solid ${theme.inkColor};border-top:none;border-radius:0 0 6px 6px;display:flex;flex-direction:column;gap:10px;min-height:420px;position:relative">
             <div style="display:flex;flex-wrap:wrap;gap:10px;width:100%">
               ${renderVignettes(false)}
             </div>
           </div>
 
-          <div style="width:100%;max-width:940px;margin-top:8px;display:flex;justify-content:space-between;color:rgba(255,255,255,0.65);font-size:0.75rem;font-family:var(--font-display);font-weight:700">
-            <span>Panel seleccionado: #${editorState.selectedVig + 1} de ${editorState.vignettes.length}</span>
-            <span>Auto-guardado activo ✓ · Arrastra articulaciones, globos, stickers u onomatopeyas</span>
+          <div style="color:rgba(255,255,255,0.75);font-size:0.78rem;font-family:var(--font-display);font-weight:700;text-align:center">
+            💡 Tocá un cuadro para editarlo · Arrastrá los globos, palabras y objetos con el dedo o el mouse
           </div>
         </div>
 
-        <!-- Right Tools Panel -->
-        <div class="editor-panel" style="width:360px;background:var(--surface-container-low);border-left:3px solid ${theme.inkColor};display:flex;flex-direction:column">
-          <div style="display:flex;border-bottom:2px solid var(--outline-variant)">
-            ${['Fondos', 'Efectos', 'Diálogos', 'Personajes', 'Objetos', 'Página'].map(tab => `
-              <button class="editor-panel-tab ${tab === editorState.activeTab ? 'active' : ''}"
-                      data-tab="${tab}" style="flex:1;padding:10px 4px;font-family:var(--font-display);font-size:0.7rem;font-weight:800;cursor:pointer;border:none;background:none;border-bottom:3px solid ${tab === editorState.activeTab ? 'var(--secondary)' : 'transparent'}">${tab}</button>
+        <!-- Right: 4 Super Clear Kid-Friendly Tabs -->
+        <div class="editor-panel" style="width:370px;background:var(--surface-container-low);border-left:3px solid ${theme.inkColor};display:flex;flex-direction:column">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px;background:var(--surface-container);border-bottom:2px solid var(--outline-variant)">
+            ${[
+              { id: 'Personajes', icon: '🦸', label: 'Personajes' },
+              { id: 'Diálogos', icon: '💬', label: 'Diálogos' },
+              { id: 'Efectos', icon: '⚡', label: 'Efectos' },
+              { id: 'Estilo', icon: '🎨', label: 'Estilo' },
+            ].map(tab => `
+              <button class="btn btn-sm ${tab.id === editorState.activeTab ? 'btn-secondary' : 'btn-surface'} squishy"
+                      data-tab="${tab.id}"
+                      style="padding:8px 4px;font-size:0.72rem;flex-direction:column;gap:2px;border-radius:12px">
+                <span style="font-size:1.15rem">${tab.icon}</span>
+                <span>${tab.label}</span>
+              </button>
             `).join('')}
           </div>
-          <div class="editor-panel-content" id="panel-content" style="flex:1;overflow-y:auto;padding:16px">
+          <div class="editor-panel-content" id="panel-content" style="flex:1;overflow-y:auto;padding:14px">
             ${renderPanelContent()}
           </div>
         </div>
 
       </div>
-
     </div>
   `;
 
-  renderMascot(main.querySelector('.editor-layout'), '¡Edita cada panel, arrastra globos y onomatopeyas, y cuando termines descarga tu historieta en PNG! ⚡📖');
+  renderMascot(
+    main.querySelector('.editor-layout'),
+    '¡Tocá un cuadro y elegí tu Protagonista y Antagonista! Después agregá diálogos y efectos mágicos 💬⚡'
+  );
 
   setupEditorEvents();
   renderAllVignetteCanvases(false);
 }
 
-/* ---- Render Vignettes (HTML) ---- */
+/* ---- Render Vignettes ---- */
 function renderVignettes(isPreview = false) {
   const structure = editorState.currentLayout.structure;
   const theme = editorState.currentTheme;
@@ -450,33 +380,28 @@ function renderVignettes(isPreview = false) {
 
   return editorState.vignettes.map((vig, i) => {
     const isSelected = !isPreview && i === editorState.selectedVig;
-    const layoutStyle = getVignetteLayoutStyle(i, editorState.vignettes.length, structure);
-    const borderClass = editorState.panelBorder;
+    const layoutStyle = getVignetteLayoutStyle(i, structure);
 
     return `
-      <div class="vignette ${borderClass} ${isSelected ? 'selected' : ''} squishy"
+      <div class="vignette manga-heavy ${isSelected ? 'selected' : ''}"
            ${isPreview ? '' : `data-vig="${i}"`}
-           style="position:relative;background:#111;min-height:${layoutStyle.minHeight};flex:${layoutStyle.flex};min-width:${layoutStyle.minWidth};overflow:hidden;${layoutStyle.transform !== 'none' ? `transform:${layoutStyle.transform};` : ''}">
+           style="position:relative;background:#111;min-height:${layoutStyle.minHeight};flex:${layoutStyle.flex};min-width:${layoutStyle.minWidth};overflow:hidden">
 
-        <!-- Background + Characters Canvas -->
         <canvas id="${prefix}vig-canvas-${i}" style="position:absolute;inset:0;width:100%;height:100%;${isSelected ? 'cursor:grab;touch-action:none' : 'pointer-events:none'}"></canvas>
-
-        <!-- FX Overlay Canvas -->
         <canvas id="${prefix}vig-fx-${i}" class="vignette-fx-layer" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
 
-        <!-- Panel Number Badge -->
-        <div style="position:absolute;top:8px;left:8px;width:24px;height:24px;background:${theme.inkColor};color:#fff;border-radius:3px;display:flex;align-items:center;justify-content:center;font-family:var(--font-comic);font-weight:900;font-size:0.8rem;z-index:6;opacity:0.85">
-          ${i + 1}
+        <!-- Clear Panel Number -->
+        <div style="position:absolute;top:8px;left:8px;padding:2px 8px;background:${isSelected ? 'var(--secondary)' : theme.inkColor};color:#fff;border-radius:6px;font-family:var(--font-display);font-weight:900;font-size:0.75rem;z-index:6">
+          Cuadro ${i + 1}
         </div>
 
-        <!-- Items Overlay -->
+        <!-- Stickers -->
         ${(vig.items || []).map((it, itemIdx) => `
           <div class="item-sticker"
                ${isPreview ? '' : `data-drag-kind="items" data-drag-vig="${i}" data-drag-idx="${itemIdx}"`}
-               style="position:absolute;top:${it.y}%;left:${it.x}%;font-size:2.5rem;filter:drop-shadow(2px 4px 8px rgba(0,0,0,0.5));z-index:4;${isPreview ? '' : 'cursor:move;touch-action:none;user-select:none'}"
-               title="${isPreview ? '' : 'Arrastra para mover'}">
+               style="position:absolute;top:${it.y}%;left:${it.x}%;font-size:2.4rem;filter:drop-shadow(2px 4px 8px rgba(0,0,0,0.45));z-index:4;${isPreview ? '' : 'cursor:move;touch-action:none;user-select:none'}">
             ${escapeHTML(it.emoji)}
-            ${isPreview ? '' : `<span class="overlay-del-btn" data-del-kind="items" data-del-vig="${i}" data-del-idx="${itemIdx}" title="Eliminar objeto">×</span>`}
+            ${isPreview ? '' : `<span class="overlay-del-btn" data-del-kind="items" data-del-vig="${i}" data-del-idx="${itemIdx}" title="Quitar">×</span>`}
           </div>
         `).join('')}
 
@@ -488,25 +413,20 @@ function renderVignettes(isPreview = false) {
                  ${isPreview ? '' : `data-drag-kind="bubbles" data-drag-vig="${i}" data-drag-idx="${bi}"`}
                  style="top:${b.y}%;left:${b.x}%;${isPreview ? 'cursor:default' : ''}">
               ${isPreview ? '' : `
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;gap:6px">
-                  <span style="font-size:0.55rem;color:${b.type === 'narration' ? '#ccc' : 'var(--secondary)'};font-family:var(--font-display);font-weight:800">
-                    🖐️ Mover
-                  </span>
-                  <span class="bubble-del-btn" data-del-kind="bubbles" data-del-vig="${i}" data-del-idx="${bi}" style="background:#ff1744;color:#fff;border-radius:50%;width:15px;height:15px;display:inline-flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:900;cursor:pointer" title="Eliminar">×</span>
-                </div>
+                <span class="overlay-del-btn" style="opacity:1" data-del-kind="bubbles" data-del-vig="${i}" data-del-idx="${bi}" title="Borrar globo">×</span>
               `}
               <span>${escapeHTML(b.text)}</span>
             </div>
           `;
         }).join('')}
 
-        <!-- Sound FX Labels -->
+        <!-- Action Words (SFX) -->
         ${(vig.sfx || []).map((sf, si) => `
           <div class="manga-sfx manga-sfx--${escapeHTML(sf.style)}"
                ${isPreview ? '' : `data-drag-kind="sfx" data-drag-vig="${i}" data-drag-idx="${si}"`}
                style="top:${sf.y}%;left:${sf.x}%;color:${escapeHTML(sf.color)};${isPreview ? '' : 'pointer-events:auto;cursor:move;touch-action:none'}">
             ${escapeHTML(sf.text)}
-            ${isPreview ? '' : `<span class="overlay-del-btn" data-del-kind="sfx" data-del-vig="${i}" data-del-idx="${si}" title="Eliminar onomatopeya">×</span>`}
+            ${isPreview ? '' : `<span class="overlay-del-btn" data-del-kind="sfx" data-del-vig="${i}" data-del-idx="${si}" title="Borrar">×</span>`}
           </div>
         `).join('')}
 
@@ -515,7 +435,7 @@ function renderVignettes(isPreview = false) {
   }).join('');
 }
 
-/* ---- Render Canvas: Background + Characters ---- */
+/* ---- Canvas Rendering ---- */
 function renderAllVignetteCanvases(isPreview = false) {
   editorState.vignettes.forEach((vig, i) => {
     renderVignetteCanvas(vig, i, isPreview);
@@ -529,85 +449,63 @@ function renderVignetteCanvas(vig, i, isPreview = false) {
   if (!cvs) return;
   const parent = cvs.parentElement;
   const w = parent.clientWidth || 400;
-  const h = parent.clientHeight || 300;
+  const h = parent.clientHeight || 280;
   cvs.width = w;
   cvs.height = h;
   const ctx = cvs.getContext('2d');
   ctx.clearRect(0, 0, w, h);
 
-  // 1. Render Manga Background
   try {
     renderMangaBackground(ctx, w, h, vig.background);
   } catch {
-    ctx.fillStyle = '#1a1a2e';
+    ctx.fillStyle = '#1e293b';
     ctx.fillRect(0, 0, w, h);
   }
 
   const showJoints = !isPreview && i === editorState.selectedVig;
   const isSingleChar = !vig.charRight;
 
-  // Track reference canvas size for accurate PNG export scaling
   if (!isPreview) {
     vig.refW = w;
     vig.refH = h;
   }
 
-  // 2. Render Left Character
   if (vig.charLeft) {
     const posX = isSingleChar ? w * 0.5 : w * 0.28;
-    if (!vig.poseLeft) vig.poseLeft = getPresetPoses(posX, h - 60, 0.75).kamehameha;
-    const poseToDraw = isPreview && vig.refW ? scalePose(vig.poseLeft, w, h, vig.refW, vig.refH) : vig.poseLeft;
-
-    renderSkeleton(ctx, poseToDraw, {
-      skinColor: vig.charLeft.skinColor || '#ffdbac',
-      shirtColor: vig.charLeft.shirtColor || '#f59e0b',
-      pantsColor: vig.charLeft.pantsColor || '#1e3a8a',
-      hairColor: vig.charLeft.hairColor || '#ffd500',
-      eyeColor: vig.charLeft.eyeColor || '#00e5ff',
-      eyeStyle: vig.charLeft.eyeStyle || 'saiyan_cyan',
-      mouthStyle: vig.charLeft.mouthStyle || 'grin_teeth',
-      hairStyle: vig.charLeft.hairStyle || 'goku_saiyan',
-      auraEffect: vig.charLeft.auraEffect || 'ki_golden',
-      hasCape: vig.charLeft.hasCape || false,
-      limbThickness: 10,
-    }, { showJoints, activeJoint: showJoints ? editorState.activeJoint : null });
-  }
-
-  // 3. Render Right Character
-  if (vig.charRight) {
-    if (!vig.poseRight) vig.poseRight = getPresetPoses(w * 0.72, h - 60, 0.75).ninja;
-    const poseToDraw = isPreview && vig.refW ? scalePose(vig.poseRight, w, h, vig.refW, vig.refH) : vig.poseRight;
-
-    renderSkeleton(ctx, poseToDraw, {
-      skinColor: vig.charRight.skinColor || '#ffdbac',
-      shirtColor: vig.charRight.shirtColor || '#ffd500',
-      pantsColor: vig.charRight.pantsColor || '#78350f',
-      hairColor: vig.charRight.hairColor || '#ffffff',
-      eyeColor: vig.charRight.eyeColor || '#111111',
-      eyeStyle: vig.charRight.eyeStyle || 'saitama_derp',
-      mouthStyle: vig.charRight.mouthStyle || 'smile',
-      hairStyle: vig.charRight.hairStyle || 'saitama_bald',
-      auraEffect: vig.charRight.auraEffect || 'none',
-      hasCape: vig.charRight.hasCape ?? true,
-      limbThickness: 10,
-    }, { showJoints, activeJoint: showJoints ? editorState.activeJoint : null });
-  }
-}
-
-function scalePose(pose, targetW, targetH, refW, refH) {
-  if (!refW || !refH || refW === targetW && refH === targetH) return pose;
-  const sx = targetW / refW;
-  const sy = targetH / refH;
-  const scaled = {};
-  for (const key of Object.keys(pose)) {
-    const pt = pose[key];
-    if (pt && typeof pt.x === 'number' && typeof pt.y === 'number') {
-      scaled[key] = { ...pt, x: pt.x * sx, y: pt.y * sy };
-    } else {
-      scaled[key] = pt;
+    if (vig.charLeft.type !== 'drawing' && !vig.poseLeft) {
+      vig.poseLeft = getPresetPoses(posX, h - 60, 0.72).kamehameha;
     }
+    renderCharacterOnPanel(ctx, vig.charLeft, {
+      slot: isSingleChar ? 'center' : 'left',
+      panelW: w,
+      panelH: h,
+      pose: vig.poseLeft,
+      refW: isPreview ? vig.refW : null,
+      refH: isPreview ? vig.refH : null,
+      flip: Boolean(vig.flipLeft),
+      showJoints: showJoints && vig.charLeft.type !== 'drawing',
+      activeJoint: showJoints ? editorState.activeJoint : null,
+      onImageLoad: () => renderVignetteCanvas(vig, i, isPreview),
+    });
   }
-  return scaled;
+
+  if (vig.charRight) {
+    if (vig.charRight.type !== 'drawing' && !vig.poseRight) {
+      vig.poseRight = getPresetPoses(w * 0.72, h - 60, 0.72).ninja;
+    }
+    renderCharacterOnPanel(ctx, vig.charRight, {
+      slot: 'right',
+      panelW: w,
+      panelH: h,
+      pose: vig.poseRight,
+      refW: isPreview ? vig.refW : null,
+      refH: isPreview ? vig.refH : null,
+      flip: Boolean(vig.flipRight),
+      showJoints: showJoints && vig.charRight.type !== 'drawing',
+      activeJoint: showJoints ? editorState.activeJoint : null,
+      onImageLoad: () => renderVignetteCanvas(vig, i, isPreview),
+    });
+  }
 }
 
 function renderVignetteFX(vig, i, isPreview = false) {
@@ -616,7 +514,7 @@ function renderVignetteFX(vig, i, isPreview = false) {
   if (!cvs) return;
   const parent = cvs.parentElement;
   cvs.width = parent.clientWidth || 400;
-  cvs.height = parent.clientHeight || 300;
+  cvs.height = parent.clientHeight || 280;
   const ctx = cvs.getContext('2d');
   ctx.clearRect(0, 0, cvs.width, cvs.height);
 
@@ -628,359 +526,232 @@ function renderVignetteFX(vig, i, isPreview = false) {
         intensity: 0.7,
         color: editorState.currentTheme.inkColor,
       });
-    } catch {
-      // Skip unknown effect
-    }
+    } catch { /* ignore */ }
   });
 }
 
-/* ---- Panel Content Renderer ---- */
+/* ---- Right Panel Content (4 Simple Tabs) ---- */
 function renderPanelContent() {
   const vig = getSelectedVig();
   const myChars = backpack.getCharacters();
 
-  switch (editorState.activeTab) {
-    case 'Fondos':
-      return `
-        <div style="display:flex;flex-direction:column;gap:14px">
-          <div class="manga-section-title">
-            🎨 Fondo del Panel ${editorState.selectedVig + 1}
-          </div>
+  const renderCharPicker = (slotKey, currentChar, allowNone) => `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+      ${allowNone ? `
+        <button class="kid-card squishy ${!currentChar ? 'selected' : ''}" data-pick-char="${slotKey}" data-char-id="none" style="padding:8px 4px">
+          <span style="font-size:1.4rem">🚫</span>
+          <span style="font-size:0.7rem">Nadie</span>
+        </button>
+      ` : ''}
+      ${myChars.map(c => `
+        <button class="kid-card squishy ${currentChar?.id === c.id ? 'selected' : ''}" data-pick-char="${slotKey}" data-char-id="${escapeHTML(c.id)}" style="padding:8px 4px">
+          ${c.type === 'drawing' && c.drawingDataUrl
+            ? `<img src="${c.drawingDataUrl}" alt="${escapeHTML(c.name)}" style="width:32px;height:32px;object-fit:contain;border-radius:6px;background:#f8fafc"/>`
+            : `<span style="font-size:1.5rem">${escapeHTML(c.face || '🦸')}</span>`
+          }
+          <span style="font-size:0.68rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%">${escapeHTML(c.name)}</span>
+        </button>
+      `).join('')}
+    </div>
+  `;
 
-          <div class="manga-option-grid">
-            ${MANGA_BACKGROUNDS.map(bg => `
-              <div class="manga-option-card squishy ${vig.background === bg.id ? 'active' : ''}"
-                   data-set-bg="${bg.id}">
-                <canvas class="manga-preview" data-bg-preview="${bg.id}" width="120" height="48"></canvas>
-                <span>${bg.label}</span>
-              </div>
-            `).join('')}
-          </div>
+  if (editorState.activeTab === 'Personajes') {
+    return `
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="manga-section-title">
+          🦸 Personajes en el Cuadro ${editorState.selectedVig + 1}
         </div>
-      `;
 
-    case 'Efectos':
-      return `
-        <div style="display:flex;flex-direction:column;gap:14px">
-          <div class="manga-section-title">
-            ⚡ Efectos Manga — Panel ${editorState.selectedVig + 1}
+        <!-- Protagonista -->
+        <div style="background:#fff;padding:12px;border-radius:16px;border:2px solid var(--outline-variant);display:flex;flex-direction:column;gap:8px">
+          <div style="font-family:var(--font-display);font-weight:900;font-size:0.88rem;color:var(--secondary)">
+            ⭐ Protagonista (Izquierda):
           </div>
-
-          <div style="font-family:var(--font-display);font-weight:800;font-size:0.8rem;color:var(--secondary);margin-bottom:-6px">
-            🏃 Líneas de Acción:
-          </div>
-          <div class="manga-option-grid">
-            ${MANGA_EFFECTS.filter(e => e.category === 'lines' || e.category === 'impact').map(ef => `
-              <div class="manga-option-card squishy ${(vig.activeEffects || []).includes(ef.id) ? 'active' : ''}"
-                   data-toggle-fx="${ef.id}">
-                <span style="font-size:1.4rem">${ef.category === 'lines' ? '〰️' : '💥'}</span>
-                <span>${ef.label}</span>
-              </div>
-            `).join('')}
-          </div>
-
-          <div style="font-family:var(--font-display);font-weight:800;font-size:0.8rem;color:var(--tertiary);margin-bottom:-6px">
-            🌫️ Atmósfera:
-          </div>
-          <div class="manga-option-grid">
-            ${MANGA_EFFECTS.filter(e => e.category === 'atmosphere' || e.category === 'tone').map(ef => `
-              <div class="manga-option-card squishy ${(vig.activeEffects || []).includes(ef.id) ? 'active' : ''}"
-                   data-toggle-fx="${ef.id}">
-                <span style="font-size:1.4rem">${ef.category === 'atmosphere' ? '🌧️' : '📐'}</span>
-                <span>${ef.label}</span>
-              </div>
-            `).join('')}
-          </div>
-
-          <div style="font-family:var(--font-display);font-weight:800;font-size:0.8rem;color:var(--primary);margin-bottom:-6px">
-            🔥 Energía y Drama:
-          </div>
-          <div class="manga-option-grid">
-            ${MANGA_EFFECTS.filter(e => e.category === 'energy' || e.category === 'drama').map(ef => `
-              <div class="manga-option-card squishy ${(vig.activeEffects || []).includes(ef.id) ? 'active' : ''}"
-                   data-toggle-fx="${ef.id}">
-                <span style="font-size:1.4rem">${ef.category === 'energy' ? '⚡' : '🎬'}</span>
-                <span>${ef.label}</span>
-              </div>
-            `).join('')}
-          </div>
-
-          <button class="btn btn-danger btn-sm squishy" id="clear-fx-btn" style="margin-top:4px">
-            🗑️ Quitar Todos los Efectos
-          </button>
-
-          <div class="manga-section-title" style="margin-top:4px">
-            💥 Onomatopeyas Manga
-          </div>
-          <div class="manga-option-grid">
-            ${MANGA_SFX.map((sf, idx) => `
-              <div class="manga-option-card squishy" data-add-sfx="${idx}" style="font-family:var(--font-comic);font-size:0.9rem;letter-spacing:1px">
-                ${sf.label}
-              </div>
-            `).join('')}
-          </div>
-
-          <!-- Custom SFX Creator -->
-          <div style="background:#fff;padding:12px;border-radius:14px;border:2px solid var(--outline-variant);display:flex;flex-direction:column;gap:8px">
-            <div style="font-family:var(--font-display);font-weight:800;font-size:0.8rem;color:var(--primary)">
-              ✍️ Crear Onomatopeya Propia:
-            </div>
-            <input type="text" id="custom-sfx-text" value="${escapeHTML(editorState.customSfxText)}" placeholder="Ej: ¡BUM!, ¡ZAS!"
-                   style="width:100%;padding:7px 10px;border:2px solid var(--outline-variant);border-radius:10px;font-family:var(--font-comic);font-size:1rem"/>
-            <div style="display:flex;gap:6px;align-items:center">
-              <select id="custom-sfx-style" style="flex:1;padding:6px;border-radius:8px;border:2px solid var(--outline-variant);font-size:0.75rem;font-weight:700">
-                <option value="impact" ${editorState.customSfxStyle === 'impact' ? 'selected' : ''}>Impacto</option>
-                <option value="energy" ${editorState.customSfxStyle === 'energy' ? 'selected' : ''}>Energía</option>
-                <option value="subtle" ${editorState.customSfxStyle === 'subtle' ? 'selected' : ''}>Sutil</option>
-              </select>
-              <input type="color" id="custom-sfx-color" value="${escapeHTML(editorState.customSfxColor)}" title="Color" style="width:40px;height:32px;border:none;border-radius:6px;cursor:pointer"/>
-            </div>
-            <button class="btn btn-primary btn-sm squishy" id="add-custom-sfx-btn">💥 Añadir Onomatopeya</button>
-          </div>
-
-          ${(vig.sfx || []).length > 0 ? `
-            <div style="background:#fff;padding:10px 12px;border-radius:14px;border:2px solid var(--outline-variant)">
-              <div style="font-family:var(--font-display);font-weight:800;font-size:0.78rem;margin-bottom:6px">
-                Onomatopeyas en este panel:
-              </div>
-              ${vig.sfx.map((sf, si) => `
-                <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-top:${si === 0 ? 'none' : '1px solid #eee'}">
-                  <span style="font-family:var(--font-comic);font-size:0.95rem">${escapeHTML(sf.text)}</span>
-                  <button class="tag squishy" data-del-sfx="${si}" style="padding:2px 8px;font-size:0.7rem;color:#c62828">🗑️</button>
-                </div>
-              `).join('')}
-            </div>
-          ` : ''}
-        </div>
-      `;
-
-    case 'Diálogos':
-      return `
-        <div style="display:flex;flex-direction:column;gap:14px">
-          <div class="manga-section-title">
-            💬 Diálogos — Panel ${editorState.selectedVig + 1}
-            <span style="font-size:0.7rem;font-weight:700">🖐️ ¡Arrastra!</span>
-          </div>
-
-          <!-- Mensaje 1 -->
-          <div style="background:#fff;padding:12px;border-radius:14px;border:2px solid var(--outline-variant);display:flex;flex-direction:column;gap:8px">
-            <div style="font-family:var(--font-display);font-weight:800;font-size:0.85rem;color:var(--secondary);display:flex;align-items:center;justify-content:space-between">
-              <span>👤 Mensaje 1:</span>
-              <select id="type-select-1" style="font-size:0.75rem;padding:2px 6px;border-radius:6px">
-                ${BUBBLE_TYPES.map(t => `<option value="${t.id}" ${t.id === editorState.bubbleType1 ? 'selected' : ''}>${t.label}</option>`).join('')}
-              </select>
-            </div>
-            <input type="text" id="msg1-input" value="${escapeHTML(editorState.msg1)}" placeholder="Escribe el diálogo y pulsa Enter..."
-                   style="width:100%;padding:8px 12px;border:2px solid var(--outline-variant);border-radius:999px;font-family:var(--font-comic);font-size:0.95rem"/>
-            <button class="btn btn-secondary btn-sm squishy" id="add-msg1-btn">
-              💬 Añadir Globo
-            </button>
-          </div>
-
-          <!-- Mensaje 2 -->
-          <div style="background:#fff;padding:12px;border-radius:14px;border:2px solid var(--outline-variant);display:flex;flex-direction:column;gap:8px">
-            <div style="font-family:var(--font-display);font-weight:800;font-size:0.85rem;color:var(--tertiary);display:flex;align-items:center;justify-content:space-between">
-              <span>🦹 Mensaje 2:</span>
-              <select id="type-select-2" style="font-size:0.75rem;padding:2px 6px;border-radius:6px">
-                ${BUBBLE_TYPES.map(t => `<option value="${t.id}" ${t.id === editorState.bubbleType2 ? 'selected' : ''}>${t.label}</option>`).join('')}
-              </select>
-            </div>
-            <input type="text" id="msg2-input" value="${escapeHTML(editorState.msg2)}" placeholder="Escribe el diálogo y pulsa Enter..."
-                   style="width:100%;padding:8px 12px;border:2px solid var(--outline-variant);border-radius:999px;font-family:var(--font-comic);font-size:0.95rem"/>
-            <button class="btn btn-tertiary btn-sm squishy" id="add-msg2-btn">
-              💬 Añadir Globo
-            </button>
-          </div>
-
-          ${(vig.bubbles || []).length > 0 ? `
-            <div style="background:#fff;padding:12px;border-radius:14px;border:2px solid var(--outline-variant);display:flex;flex-direction:column;gap:10px">
-              <div style="font-family:var(--font-display);font-weight:800;font-size:0.8rem;color:var(--primary)">
-                ✏️ Editar Globos del Panel:
-              </div>
-              ${vig.bubbles.map((b, bi) => `
-                <div style="display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--surface-container-low);border-radius:10px">
-                  <div style="display:flex;gap:4px;align-items:center">
-                    <span style="font-size:0.7rem;font-weight:900">#${bi + 1}</span>
-                    <select data-edit-bubble-type="${bi}" style="flex:1;font-size:0.72rem;padding:2px 4px;border-radius:6px;border:1px solid var(--outline-variant)">
-                      ${BUBBLE_TYPES.map(t => `<option value="${t.id}" ${t.id === b.type ? 'selected' : ''}>${t.label}</option>`).join('')}
-                    </select>
-                    <button class="tag squishy" data-del-bubble-panel="${bi}" style="padding:2px 6px;font-size:0.65rem;color:#c62828" title="Eliminar">🗑️</button>
-                  </div>
-                  <input type="text" data-edit-bubble-text="${bi}" value="${escapeHTML(b.text)}"
-                         style="width:100%;padding:5px 8px;border:1px solid var(--outline-variant);border-radius:8px;font-family:var(--font-comic);font-size:0.9rem"/>
-                  <div style="display:flex;gap:3px;justify-content:flex-end">
-                    <button class="tag squishy" data-move-bubble="${bi}" data-dir="up" style="padding:2px 6px;font-size:0.65rem">⬆</button>
-                    <button class="tag squishy" data-move-bubble="${bi}" data-dir="down" style="padding:2px 6px;font-size:0.65rem">⬇</button>
-                    <button class="tag squishy" data-move-bubble="${bi}" data-dir="left" style="padding:2px 6px;font-size:0.65rem">⬅</button>
-                    <button class="tag squishy" data-move-bubble="${bi}" data-dir="right" style="padding:2px 6px;font-size:0.65rem">➡</button>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          ` : ''}
-        </div>
-      `;
-
-    case 'Personajes':
-      return `
-        <div style="display:flex;flex-direction:column;gap:14px">
-          <div class="manga-section-title">
-            🎭 Personajes — Panel ${editorState.selectedVig + 1}
-          </div>
-
-          <div style="background:#fff;padding:12px;border-radius:14px;border:2px solid var(--outline-variant);display:flex;flex-direction:column;gap:8px">
-            <div style="font-family:var(--font-display);font-weight:800;font-size:0.85rem;color:var(--secondary)">
-              👤 Personaje 1 (Héroe):
-            </div>
-            <select id="select-char-left" style="width:100%;padding:8px 12px;border-radius:10px;border:2px solid var(--outline-variant);font-family:var(--font-display);font-weight:700">
-              <option value="none">-- Sin personaje --</option>
-              ${myChars.map(c => `
-                <option value="${escapeHTML(c.id)}" ${vig.charLeft?.id === c.id ? 'selected' : ''}>${escapeHTML(c.face || '💥')} ${escapeHTML(c.name)}</option>
-              `).join('')}
-            </select>
-            ${vig.charLeft ? `
-              <div style="display:flex;gap:4px;flex-wrap:wrap;padding-top:4px">
-                <button class="tag squishy" data-pose-left="kamehameha" style="font-size:0.7rem;background:#ffe174">💥 Kamehameha</button>
-                <button class="tag squishy" data-pose-left="wave" style="font-size:0.7rem">👋 Saludar</button>
+          ${renderCharPicker('left', vig.charLeft, true)}
+          ${vig.charLeft ? `
+            <div style="display:flex;gap:4px;flex-wrap:wrap;padding-top:4px">
+              ${vig.charLeft.type !== 'drawing' ? `
+                <button class="tag squishy" data-pose-left="kamehameha" style="font-size:0.7rem;background:#ffe174">💥 Poder</button>
+                <button class="tag squishy" data-pose-left="wave" style="font-size:0.7rem">👋 Hola</button>
                 <button class="tag squishy" data-pose-left="run" style="font-size:0.7rem">🏃 Correr</button>
                 <button class="tag squishy" data-pose-left="jump" style="font-size:0.7rem">🦘 Saltar</button>
-                <button class="tag squishy" data-pose-left="ninja" style="font-size:0.7rem">🥷 Ninja</button>
-                <button class="tag squishy" id="flip-left-btn" style="font-size:0.7rem">↔️ Voltear</button>
-              </div>
-            ` : ''}
-          </div>
-
-          <div style="background:#fff;padding:12px;border-radius:14px;border:2px solid var(--outline-variant);display:flex;flex-direction:column;gap:8px">
-            <div style="font-family:var(--font-display);font-weight:800;font-size:0.85rem;color:var(--tertiary)">
-              🦹 Personaje 2 (Rival):
+              ` : ''}
+              <button class="tag squishy" id="flip-left-btn" style="font-size:0.7rem">↔️ Voltear</button>
             </div>
-            <select id="select-char-right" style="width:100%;padding:8px 12px;border-radius:10px;border:2px solid var(--outline-variant);font-family:var(--font-display);font-weight:700">
-              <option value="none" ${!vig.charRight ? 'selected' : ''}>-- Ninguno --</option>
-              ${myChars.map(c => `
-                <option value="${escapeHTML(c.id)}" ${vig.charRight?.id === c.id ? 'selected' : ''}>${escapeHTML(c.face || '💥')} ${escapeHTML(c.name)}</option>
-              `).join('')}
-            </select>
-            ${vig.charRight ? `
-              <div style="display:flex;gap:4px;flex-wrap:wrap;padding-top:4px">
-                <button class="tag squishy" data-pose-right="ninja" style="font-size:0.7rem">🥷 Ninja</button>
+          ` : ''}
+        </div>
+
+        <!-- Antagonista -->
+        <div style="background:#fff;padding:12px;border-radius:16px;border:2px solid var(--outline-variant);display:flex;flex-direction:column;gap:8px">
+          <div style="font-family:var(--font-display);font-weight:900;font-size:0.88rem;color:var(--tertiary)">
+            🦹 Antagonista (Derecha):
+          </div>
+          ${renderCharPicker('right', vig.charRight, true)}
+          ${vig.charRight ? `
+            <div style="display:flex;gap:4px;flex-wrap:wrap;padding-top:4px">
+              ${vig.charRight.type !== 'drawing' ? `
+                <button class="tag squishy" data-pose-right="ninja" style="font-size:0.7rem">🥷 Batalla</button>
+                <button class="tag squishy" data-pose-right="kamehameha" style="font-size:0.7rem;background:#ffe174">💥 Poder</button>
+                <button class="tag squishy" data-pose-right="stand" style="font-size:0.7rem">🧍 Normal</button>
                 <button class="tag squishy" data-pose-right="jump" style="font-size:0.7rem">🦘 Saltar</button>
-                <button class="tag squishy" data-pose-right="stand" style="font-size:0.7rem">🧍 De Pie</button>
-                <button class="tag squishy" data-pose-right="kamehameha" style="font-size:0.7rem">💥 Ataque</button>
-                <button class="tag squishy" id="flip-right-btn" style="font-size:0.7rem">↔️ Voltear</button>
-              </div>
-            ` : ''}
-          </div>
-
-          ${vig.charLeft || vig.charRight ? `
-            <button class="btn btn-surface btn-sm squishy" id="swap-chars-btn">
-              🔄 Intercambiar Personajes (Izq ↔ Der)
-            </button>
+              ` : ''}
+              <button class="tag squishy" id="flip-right-btn" style="font-size:0.7rem">↔️ Voltear</button>
+            </div>
           ` : ''}
         </div>
-      `;
 
-    case 'Objetos':
-      return `
-        <div style="display:flex;flex-direction:column;gap:14px">
-          <div class="manga-section-title">⚔️ Objetos y Criaturas</div>
-          <div class="manga-option-grid">
-            ${ITEMS_AND_OBJECTS.map((it, idx) => `
-              <div class="manga-option-card squishy" data-item-add="${idx}">
-                <span style="font-size:1.8rem">${it.emoji}</span>
-                <span>${it.label}</span>
-              </div>
-            `).join('')}
-          </div>
-          <div class="manga-section-title" style="margin-top:4px">🐉 Criaturas</div>
-          <div class="manga-option-grid">
-            ${ANIMALS_AND_PETS.map((an, idx) => `
-              <div class="manga-option-card squishy" data-pet-add="${idx}">
-                <span style="font-size:1.8rem">${an.emoji}</span>
-                <span>${an.label}</span>
-              </div>
-            `).join('')}
-          </div>
-          ${(vig.items || []).length > 0 ? `
-            <button class="btn btn-danger btn-sm squishy" id="clear-items-btn">
-              🗑️ Quitar Objetos de este Panel (${vig.items.length})
-            </button>
-          ` : ''}
-        </div>
-      `;
-
-    case 'Página':
-      return `
-        <div style="display:flex;flex-direction:column;gap:14px">
-          <div class="manga-section-title">🎨 Tema Visual</div>
-          <div style="display:flex;flex-direction:column;gap:6px">
-            ${MANGA_THEMES.map(t => `
-              <div class="manga-option-card squishy ${t.id === editorState.currentTheme.id ? 'active' : ''}"
-                   data-set-theme="${t.id}" style="flex-direction:row;justify-content:flex-start;gap:10px;padding:8px 12px">
-                <div style="width:28px;height:28px;background:${t.headerBg};border-radius:4px;border:2px solid ${t.inkColor};flex-shrink:0"></div>
-                <span>${t.label}</span>
-              </div>
-            `).join('')}
-          </div>
-
-          <div class="manga-section-title" style="margin-top:4px">✒️ Borde de Paneles</div>
-          <div style="display:flex;flex-direction:column;gap:6px">
-            ${PANEL_BORDERS.map(b => `
-              <div class="manga-option-card squishy ${b.id === editorState.panelBorder ? 'active' : ''}"
-                   data-set-border="${b.id}" style="flex-direction:row;justify-content:flex-start;gap:10px;padding:8px 12px">
-                <span>${b.label}</span>
-              </div>
-            `).join('')}
-          </div>
-
-          <div class="manga-section-title" style="margin-top:4px">📄 Textura de Página</div>
-          <div style="display:flex;flex-direction:column;gap:6px">
-            ${PAGE_TEXTURES.map(p => `
-              <div class="manga-option-card squishy ${p.id === editorState.pageTexture ? 'active' : ''}"
-                   data-set-texture="${p.id}" style="flex-direction:row;justify-content:flex-start;gap:10px;padding:8px 12px">
-                <span>${p.label}</span>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
-
-    default:
-      return '';
+        <button class="btn btn-primary btn-sm squishy" id="create-more-chars-btn" style="width:100%">
+          ➕ Crear o Dibujar otro Personaje
+        </button>
+      </div>
+    `;
   }
+
+  if (editorState.activeTab === 'Diálogos') {
+    return `
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="manga-section-title">
+          💬 Diálogos — Cuadro ${editorState.selectedVig + 1}
+        </div>
+
+        <div style="background:#fff;padding:14px;border-radius:16px;border:2px solid var(--outline-variant);display:flex;flex-direction:column;gap:10px">
+          <div style="font-family:var(--font-display);font-weight:800;font-size:0.84rem">
+            1. Elegí el tipo de globo:
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px">
+            ${BUBBLE_TYPES.map(t => `
+              <button class="tag squishy ${t.id === editorState.draftBubbleType ? 'active' : ''}" data-pick-btype="${t.id}" style="justify-content:center;padding:8px">
+                ${t.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <div style="font-family:var(--font-display);font-weight:800;font-size:0.84rem;margin-top:4px">
+            2. Escribí lo que dice:
+          </div>
+          <input type="text" id="bubble-draft-input" value="${escapeHTML(editorState.draftBubbleText)}"
+                 placeholder="Ej: ¡Alto ahí, villano!"
+                 style="width:100%;padding:10px 14px;border:2px solid var(--outline-variant);border-radius:14px;font-family:var(--font-comic);font-size:1.05rem"/>
+
+          <button class="btn btn-secondary squishy" id="add-bubble-btn" style="width:100%">
+            ➕ Poner Globo en el Cuadro
+          </button>
+        </div>
+
+        ${(vig.bubbles || []).length > 0 ? `
+          <div style="background:#fff;padding:12px;border-radius:16px;border:2px solid var(--outline-variant);display:flex;flex-direction:column;gap:8px">
+            <div style="font-family:var(--font-display);font-weight:800;font-size:0.82rem;color:var(--primary)">
+              ✏️ Globos en este cuadro (arrastralos para moverlos):
+            </div>
+            ${vig.bubbles.map((b, bi) => `
+              <div style="display:flex;gap:6px;align-items:center">
+                <input type="text" data-edit-bubble-text="${bi}" value="${escapeHTML(b.text)}"
+                       style="flex:1;padding:6px 10px;border:2px solid var(--outline-variant);border-radius:10px;font-family:var(--font-comic);font-size:0.95rem"/>
+                <button class="tag squishy" data-del-bubble-panel="${bi}" style="padding:5px 8px;color:#c62828" title="Borrar">🗑️</button>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  if (editorState.activeTab === 'Efectos') {
+    return `
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="manga-section-title">🖼️ Fondo del Cuadro ${editorState.selectedVig + 1}</div>
+        <div class="manga-option-grid">
+          ${KID_BACKGROUNDS.map(bg => `
+            <div class="manga-option-card squishy ${vig.background === bg.id ? 'active' : ''}" data-set-bg="${bg.id}">
+              <canvas class="manga-preview" data-bg-preview="${bg.id}" width="120" height="44"></canvas>
+              <span>${bg.label}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="manga-section-title">💥 Palabras de Acción</div>
+        <div class="manga-option-grid">
+          ${KID_SFX.map((sf, idx) => `
+            <button class="manga-option-card squishy" data-add-sfx="${idx}" style="font-family:var(--font-comic);font-size:1rem">
+              ${sf.label}
+            </button>
+          `).join('')}
+        </div>
+
+        <div style="background:#fff;padding:10px;border-radius:14px;border:2px solid var(--outline-variant);display:flex;gap:6px;align-items:center">
+          <input type="text" id="custom-sfx-text" value="${escapeHTML(editorState.customSfxText)}" placeholder="Tu palabra..."
+                 style="flex:1;padding:6px 10px;border:2px solid var(--outline-variant);border-radius:10px;font-family:var(--font-comic);font-size:0.95rem"/>
+          <input type="color" id="custom-sfx-color" value="${escapeHTML(editorState.customSfxColor)}" style="width:34px;height:34px;border:none;border-radius:8px;cursor:pointer"/>
+          <button class="btn btn-primary btn-sm squishy" id="add-custom-sfx-btn">➕</button>
+        </div>
+
+        <div class="manga-section-title">✨ Efectos Especiales</div>
+        <div class="manga-option-grid">
+          ${KID_EFFECTS.map(ef => `
+            <button class="manga-option-card squishy ${(vig.activeEffects || []).includes(ef.id) ? 'active' : ''}" data-toggle-fx="${ef.id}">
+              <span style="font-size:1.5rem">${ef.icon}</span>
+              <span>${ef.label}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="manga-section-title">🎁 Objetos y Mascotas</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+          ${KID_STICKERS.map((it, idx) => `
+            <button class="kid-card squishy" data-item-add="${idx}" style="padding:8px 4px" title="${it.label}">
+              <span style="font-size:1.6rem">${it.emoji}</span>
+              <span style="font-size:0.65rem">${it.label}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  // Estilo
+  return `
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="manga-section-title">🎨 Color de tu Historieta</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${COMIC_THEMES.map(t => `
+          <button class="manga-option-card squishy ${t.id === editorState.currentTheme.id ? 'active' : ''}"
+                  data-set-theme="${t.id}" style="flex-direction:row;justify-content:flex-start;gap:12px;padding:12px">
+            <div style="width:28px;height:28px;background:${t.headerBg};border-radius:8px;border:2px solid ${t.inkColor};flex-shrink:0"></div>
+            <span style="font-size:0.9rem">${t.label}</span>
+          </button>
+        `).join('')}
+      </div>
+
+      <button class="btn btn-danger squishy" id="reset-comic-btn" style="margin-top:12px;width:100%">
+        ✨ Empezar Historieta Nueva
+      </button>
+    </div>
+  `;
 }
 
 /* ---- Fullscreen Preview Modal ---- */
 function openPreviewModal() {
-  const existing = document.getElementById('comic-preview-overlay');
-  if (existing) existing.remove();
-
+  document.getElementById('comic-preview-overlay')?.remove();
   const theme = editorState.currentTheme;
-  const textureClass = editorState.pageTexture === 'clean' ? '' : `manga-page--${editorState.pageTexture}`;
 
   const overlay = document.createElement('div');
   overlay.id = 'comic-preview-overlay';
   overlay.className = 'modal-overlay';
-  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:250;display:flex;align-items:center;justify-content:center;padding:16px;';
-
   overlay.innerHTML = `
     <div class="animate-bounce-in" role="dialog" aria-modal="true"
-         style="background:var(--surface);border-radius:20px;width:100%;max-width:980px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.5);border:4px solid ${theme.inkColor}">
+         style="background:var(--surface);border-radius:20px;width:100%;max-width:960px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.5);border:4px solid ${theme.inkColor}">
       <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:${theme.headerBg};color:#fff;gap:12px">
         <div style="font-family:var(--font-comic);font-size:1.6rem;letter-spacing:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
-          ${escapeHTML(editorState.comicTitle)} — ${escapeHTML(editorState.comicIssue)}
+          ${escapeHTML(editorState.comicTitle)}
         </div>
         <div style="display:flex;gap:8px;flex-shrink:0">
-          <button class="btn btn-secondary btn-sm squishy" id="preview-export-png-btn">💾 Descargar PNG</button>
+          <button class="btn btn-lime btn-sm squishy" id="preview-export-png-btn">💾 Guardar Foto</button>
           <button class="btn btn-surface btn-sm squishy" id="preview-close-btn">✕ Cerrar</button>
         </div>
       </div>
 
       <div style="padding:18px;overflow-y:auto;background:#222;flex:1">
-        <div style="background:${theme.headerBg};color:#fff;padding:8px 16px;font-family:var(--font-comic);font-size:1.2rem;border-radius:4px 4px 0 0;letter-spacing:2px;display:flex;justify-content:space-between">
-          <span>${escapeHTML(theme.headerText)}</span>
-          <span>${escapeHTML(editorState.comicIssue)}</span>
-        </div>
-        <div class="manga-page ${textureClass}" style="padding:12px;border:${theme.borderWidth}px solid ${theme.inkColor};border-top:none;border-radius:0 0 4px 4px">
+        <div class="manga-page" style="padding:12px;background:${theme.pageBg};border:${theme.borderWidth}px solid ${theme.inkColor};border-radius:6px">
           <div style="display:flex;flex-wrap:wrap;gap:10px;width:100%">
             ${renderVignettes(true)}
           </div>
@@ -995,19 +766,15 @@ function openPreviewModal() {
     overlay.remove();
     document.removeEventListener('keydown', onEsc);
   };
-  const onEsc = (e) => {
-    if (e.key === 'Escape') close();
-  };
+  const onEsc = (e) => { if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', onEsc);
 
-  overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) close();
-  });
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
   overlay.querySelector('#preview-close-btn')?.addEventListener('click', close);
   overlay.querySelector('#preview-export-png-btn')?.addEventListener('click', async () => {
     sounds.playSparkle();
     await exportComicToPNG(editorState);
-    showToast('¡Historieta descargada como PNG! 🎉', 'success');
+    showToast('¡Foto de tu historieta guardada! 🎉', 'success');
   });
 
   requestAnimationFrame(() => renderAllVignetteCanvases(true));
@@ -1017,7 +784,6 @@ function openPreviewModal() {
 function setupEditorEvents() {
   const main = document.getElementById('app-main');
 
-  // Keyboard shortcuts (Ctrl+Z for undo)
   window.__keydownHandler = (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
       const tag = document.activeElement?.tagName;
@@ -1028,30 +794,27 @@ function setupEditorEvents() {
   };
   document.addEventListener('keydown', window.__keydownHandler);
 
-  const refreshUndoBtn = () => {
-    const btn = document.getElementById('undo-btn');
-    if (!btn) return;
-    btn.disabled = undoStack.length === 0;
-    btn.style.opacity = undoStack.length === 0 ? '0.55' : '1';
-  };
-
-  const refreshNavButtons = () => {
+  const refreshButtons = () => {
+    const undoBtn = document.getElementById('undo-btn');
+    if (undoBtn) {
+      undoBtn.disabled = undoStack.length === 0;
+      undoBtn.style.opacity = undoStack.length === 0 ? '0.5' : '1';
+    }
     const leftBtn = document.getElementById('move-left-btn');
     const rightBtn = document.getElementById('move-right-btn');
     const delBtn = document.getElementById('del-vig-btn');
-    if (leftBtn) {
-      leftBtn.disabled = editorState.selectedVig === 0;
-      leftBtn.style.opacity = leftBtn.disabled ? '0.5' : '1';
+    if (leftBtn) leftBtn.disabled = editorState.selectedVig === 0;
+    if (rightBtn) rightBtn.disabled = editorState.selectedVig >= editorState.vignettes.length - 1;
+    if (delBtn) delBtn.disabled = editorState.vignettes.length <= 1;
+  };
+
+  const refreshPanel = () => {
+    const panel = document.getElementById('panel-content');
+    if (panel) {
+      panel.innerHTML = renderPanelContent();
+      setupPanelClicks();
+      renderBgPreviews();
     }
-    if (rightBtn) {
-      rightBtn.disabled = editorState.selectedVig >= editorState.vignettes.length - 1;
-      rightBtn.style.opacity = rightBtn.disabled ? '0.5' : '1';
-    }
-    if (delBtn) {
-      delBtn.disabled = editorState.vignettes.length <= 1;
-      delBtn.style.opacity = delBtn.disabled ? '0.5' : '1';
-    }
-    refreshUndoBtn();
   };
 
   const updateVig = () => {
@@ -1064,36 +827,26 @@ function setupEditorEvents() {
     `;
     setupVigClicks();
     renderAllVignetteCanvases(false);
-    refreshNavButtons();
+    refreshButtons();
     scheduleSave();
   };
 
   function setupVigClicks() {
     let justDraggedJoint = false;
 
-    // Select vignette
     main.querySelectorAll('[data-vig]').forEach(vigEl => {
       vigEl.addEventListener('click', (e) => {
-        if (justDraggedJoint) {
-          justDraggedJoint = false;
-          return;
-        }
+        if (justDraggedJoint) { justDraggedJoint = false; return; }
         if (e.target.closest('[data-drag-kind]') || e.target.closest('[data-del-kind]')) return;
         const idx = parseInt(vigEl.dataset.vig, 10);
         if (idx === editorState.selectedVig) return;
         sounds.playPop();
         editorState.selectedVig = idx;
-        updateVig();
-        const panel = document.getElementById('panel-content');
-        if (panel) {
-          panel.innerHTML = renderPanelContent();
-          setupPanelClicks();
-          renderBgPreviews();
-        }
+        renderEditor(navigateFn);
       });
     });
 
-    // Joint dragging on selected vignette canvas (mouse + touch)
+    // Joint dragging on selected panel (for modular rigged characters)
     const activeCvs = document.getElementById(`vig-canvas-${editorState.selectedVig}`);
     if (activeCvs) {
       const getCanvasPos = (e) => {
@@ -1108,8 +861,10 @@ function setupEditorEvents() {
       const startJoint = (e) => {
         const pt = getCanvasPos(e);
         const vig = getSelectedVig();
-        const jLeft = vig.poseLeft ? getClosestJoint(vig.poseLeft, pt, 30) : null;
-        const jRight = vig.poseRight ? getClosestJoint(vig.poseRight, pt, 30) : null;
+        const jLeft = (vig.charLeft && vig.charLeft.type !== 'drawing' && vig.poseLeft)
+          ? getClosestJoint(vig.poseLeft, pt, 30) : null;
+        const jRight = (vig.charRight && vig.charRight.type !== 'drawing' && vig.poseRight)
+          ? getClosestJoint(vig.poseRight, pt, 30) : null;
 
         if (jLeft) {
           pushUndoSnapshot();
@@ -1148,7 +903,7 @@ function setupEditorEvents() {
         editorState.activeJoint = null;
         editorState.activeJointTarget = null;
         renderVignetteCanvas(getSelectedVig(), editorState.selectedVig, false);
-        refreshUndoBtn();
+        refreshButtons();
         scheduleSave();
       };
 
@@ -1161,7 +916,7 @@ function setupEditorEvents() {
       activeCvs.addEventListener('touchend', endJoint);
     }
 
-    // Leak-free Drag-and-Drop for Bubbles, Items, and SFX
+    // Drag & Drop for Bubbles, Stickers, and SFX
     main.querySelectorAll('[data-drag-kind]').forEach(el => {
       const kind = el.dataset.dragKind;
       const vigIdx = parseInt(el.dataset.dragVig, 10);
@@ -1188,8 +943,8 @@ function setupEditorEvents() {
           const pt = ev.touches ? ev.touches[0] : ev;
           const relX = pt.clientX - rect.left - offsetX;
           const relY = pt.clientY - rect.top - offsetY;
-          const pctX = Math.max(0, Math.min(86, Math.round((relX / rect.width) * 100)));
-          const pctY = Math.max(0, Math.min(84, Math.round((relY / rect.height) * 100)));
+          const pctX = Math.max(0, Math.min(84, Math.round((relX / rect.width) * 100)));
+          const pctY = Math.max(0, Math.min(82, Math.round((relY / rect.height) * 100)));
           vig[kind][itemIdx].x = pctX;
           vig[kind][itemIdx].y = pctY;
           el.style.left = `${pctX}%`;
@@ -1201,7 +956,7 @@ function setupEditorEvents() {
           window.removeEventListener('mouseup', onEnd);
           window.removeEventListener('touchmove', onMove);
           window.removeEventListener('touchend', onEnd);
-          refreshUndoBtn();
+          refreshButtons();
           scheduleSave();
         };
 
@@ -1215,7 +970,7 @@ function setupEditorEvents() {
       el.addEventListener('touchstart', onStart, { passive: false });
     });
 
-    // Delete overlay elements (bubbles, items, SFX)
+    // Delete overlays
     main.querySelectorAll('[data-del-kind]').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1229,39 +984,34 @@ function setupEditorEvents() {
         sounds.playPop();
         vig[kind].splice(itemIdx, 1);
         updateVig();
-        const panel = document.getElementById('panel-content');
-        if (panel && vigIdx === editorState.selectedVig) {
-          panel.innerHTML = renderPanelContent();
-          setupPanelClicks();
-          renderBgPreviews();
-        }
-        const labels = { bubbles: 'Globo eliminado 🗑️', items: 'Objeto eliminado 🗑️', sfx: 'Onomatopeya eliminada 🗑️' };
-        showToast(labels[kind] || 'Elemento eliminado 🗑️');
+        if (vigIdx === editorState.selectedVig) refreshPanel();
       });
     });
   }
   setupVigClicks();
 
-  // Layout selector
-  document.getElementById('layout-select')?.addEventListener('change', (e) => {
-    const layout = MANGA_LAYOUTS.find(l => l.id === e.target.value);
-    if (!layout) return;
-    pushUndoSnapshot();
-    sounds.playSparkle();
-    editorState.currentLayout = layout;
-    // Keep existing panels up to layout.count, or create new ones
-    if (editorState.vignettes.length < layout.count) {
-      while (editorState.vignettes.length < layout.count) {
-        editorState.vignettes.push(createVignette(editorState.vignettes.length + 1));
+  // Layout buttons (1, 2, 3, 4 cuadros)
+  main.querySelectorAll('[data-set-layout]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const layout = COMIC_LAYOUTS.find(l => l.id === btn.dataset.setLayout);
+      if (!layout) return;
+      pushUndoSnapshot();
+      sounds.playSparkle();
+      editorState.currentLayout = layout;
+      if (editorState.vignettes.length < layout.count) {
+        while (editorState.vignettes.length < layout.count) {
+          editorState.vignettes.push(createVignette(editorState.vignettes.length + 1));
+        }
+      } else if (editorState.vignettes.length > layout.count) {
+        editorState.vignettes = editorState.vignettes.slice(0, layout.count);
       }
-    }
-    editorState.selectedVig = Math.min(editorState.selectedVig, editorState.vignettes.length - 1);
-    persistState();
-    renderEditor();
-    showToast(`¡Layout "${layout.label}" aplicado! 📖`, 'success');
+      editorState.selectedVig = Math.min(editorState.selectedVig, editorState.vignettes.length - 1);
+      persistState();
+      renderEditor(navigateFn);
+    });
   });
 
-  // Title & Issue inputs (live update cover banner)
+  // Title live update
   document.getElementById('comic-title-input')?.addEventListener('input', (e) => {
     editorState.comicTitle = e.target.value;
     const prev = document.getElementById('cover-title-preview');
@@ -1269,30 +1019,19 @@ function setupEditorEvents() {
     scheduleSave();
   });
 
-  document.getElementById('comic-issue-input')?.addEventListener('input', (e) => {
-    editorState.comicIssue = e.target.value;
-    const prev = document.getElementById('cover-issue-preview');
-    if (prev) prev.textContent = e.target.value;
-    scheduleSave();
-  });
-
-  // Undo button
+  // Top bar & panel strip actions
   document.getElementById('undo-btn')?.addEventListener('click', performUndo);
 
-  // Add panel
-  document.getElementById('add-vig-btn')?.addEventListener('click', (e) => {
+  document.getElementById('add-vig-btn')?.addEventListener('click', () => {
     pushUndoSnapshot();
     sounds.playSparkle();
-    triggerSparkleOnElement(e.currentTarget);
     editorState.vignettes.push(createVignette(editorState.vignettes.length + 1));
     editorState.selectedVig = editorState.vignettes.length - 1;
-    updateVig();
-    const panel = document.getElementById('panel-content');
-    if (panel) { panel.innerHTML = renderPanelContent(); setupPanelClicks(); renderBgPreviews(); }
-    showToast(`¡Panel ${editorState.vignettes.length} añadido! ⚡`);
+    persistState();
+    renderEditor(navigateFn);
+    showToast(`¡Cuadro ${editorState.vignettes.length} agregado! ✨`);
   });
 
-  // Duplicate panel
   document.getElementById('dup-vig-btn')?.addEventListener('click', () => {
     pushUndoSnapshot();
     sounds.playPop();
@@ -1300,13 +1039,11 @@ function setupEditorEvents() {
     copy.id = Date.now();
     editorState.vignettes.splice(editorState.selectedVig + 1, 0, copy);
     editorState.selectedVig += 1;
-    updateVig();
-    const panel = document.getElementById('panel-content');
-    if (panel) { panel.innerHTML = renderPanelContent(); setupPanelClicks(); renderBgPreviews(); }
-    showToast('¡Panel duplicado! 📋');
+    persistState();
+    renderEditor(navigateFn);
+    showToast('¡Cuadro copiado! 📋');
   });
 
-  // Move panel left / right
   document.getElementById('move-left-btn')?.addEventListener('click', () => {
     const i = editorState.selectedVig;
     if (i <= 0) return;
@@ -1314,8 +1051,8 @@ function setupEditorEvents() {
     sounds.playPop();
     [editorState.vignettes[i - 1], editorState.vignettes[i]] = [editorState.vignettes[i], editorState.vignettes[i - 1]];
     editorState.selectedVig = i - 1;
-    updateVig();
-    showToast('Panel movido a la izquierda ←');
+    persistState();
+    renderEditor(navigateFn);
   });
 
   document.getElementById('move-right-btn')?.addEventListener('click', () => {
@@ -1325,79 +1062,49 @@ function setupEditorEvents() {
     sounds.playPop();
     [editorState.vignettes[i], editorState.vignettes[i + 1]] = [editorState.vignettes[i + 1], editorState.vignettes[i]];
     editorState.selectedVig = i + 1;
-    updateVig();
-    showToast('Panel movido a la derecha →');
+    persistState();
+    renderEditor(navigateFn);
   });
 
-  // Delete panel
   document.getElementById('del-vig-btn')?.addEventListener('click', () => {
-    if (editorState.vignettes.length <= 1) {
-      showToast('Debes tener al menos 1 panel', 'info');
-      return;
-    }
+    if (editorState.vignettes.length <= 1) return;
     pushUndoSnapshot();
     sounds.playPop();
     editorState.vignettes.splice(editorState.selectedVig, 1);
     editorState.selectedVig = Math.max(0, editorState.selectedVig - 1);
-    updateVig();
-    const panel = document.getElementById('panel-content');
-    if (panel) { panel.innerHTML = renderPanelContent(); setupPanelClicks(); renderBgPreviews(); }
-    showToast('Panel eliminado 🗑️');
+    persistState();
+    renderEditor(navigateFn);
+    showToast('Cuadro borrado 🗑️');
   });
 
-  // Export PNG
   document.getElementById('export-png-btn')?.addEventListener('click', async (e) => {
     sounds.playFanfare();
     triggerSparkleOnElement(e.currentTarget);
     try {
       await exportComicToPNG(editorState);
-      showToast('¡Historieta exportada como PNG! 🎉', 'success');
+      showToast('¡Foto de tu historieta guardada! 🎉', 'success');
     } catch {
-      showToast('Error al exportar la historieta', 'error');
+      showToast('No se pudo guardar la imagen', 'error');
     }
   });
 
-  // Preview modal (FIXED)
   document.getElementById('preview-comic-btn')?.addEventListener('click', (e) => {
     sounds.playFanfare();
     triggerSparkleOnElement(e.currentTarget);
     openPreviewModal();
   });
 
-  // Reset / New comic
-  document.getElementById('reset-comic-btn')?.addEventListener('click', () => {
-    showModal({
-      title: '¿Empezar una historieta nueva?',
-      message: 'Se borrarán los paneles actuales. ¡También puedes pulsar PNG antes para guardarla!',
-      confirmText: '✨ Sí, empezar nueva',
-      cancelText: 'Cancelar',
-      type: 'danger',
-      onConfirm: () => {
-        pushUndoSnapshot();
-        const layout = editorState.currentLayout;
-        editorState.comicTitle = '¡NUEVA HISTORIETA!';
-        editorState.comicIssue = 'Nº 1';
-        editorState.selectedVig = 0;
-        editorState.vignettes = Array.from({ length: layout.count }, (_, i) => createVignette(i + 1));
-        persistState();
-        renderEditor();
-        showToast('¡Nueva historieta lista! ✨', 'success');
-      }
-    });
-  });
-
-  // Panel tabs
+  // Tabs
   main.querySelectorAll('[data-tab]').forEach(tab => {
     tab.addEventListener('click', () => {
       sounds.playPop();
       editorState.activeTab = tab.dataset.tab;
-      document.getElementById('panel-content').innerHTML = renderPanelContent();
       main.querySelectorAll('[data-tab]').forEach(t => {
-        t.classList.toggle('active', t.dataset.tab === editorState.activeTab);
-        t.style.borderBottomColor = t.dataset.tab === editorState.activeTab ? 'var(--secondary)' : 'transparent';
+        const isActive = t.dataset.tab === editorState.activeTab;
+        t.classList.toggle('btn-secondary', isActive);
+        t.classList.toggle('btn-surface', !isActive);
       });
-      setupPanelClicks();
-      renderBgPreviews();
+      refreshPanel();
     });
   });
 
@@ -1410,20 +1117,174 @@ function setupEditorEvents() {
     const vig = getSelectedVig();
     const myChars = backpack.getCharacters();
 
-    // --- Fondos Tab ---
+    // --- Personajes Tab ---
+    panel.querySelectorAll('[data-pick-char]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        pushUndoSnapshot();
+        sounds.playPop();
+        const slot = btn.dataset.pickChar;
+        const id = btn.dataset.charId;
+        const picked = id === 'none' ? null : deepClone(myChars.find(c => c.id === id) || null);
+        if (slot === 'left') {
+          vig.charLeft = picked;
+          vig.poseLeft = null;
+          vig.flipLeft = false;
+        } else {
+          vig.charRight = picked;
+          vig.poseRight = null;
+          vig.flipRight = false;
+        }
+        renderVignetteCanvas(vig, editorState.selectedVig, false);
+        refreshPanel();
+        refreshButtons();
+        scheduleSave();
+      });
+    });
+
+    panel.querySelectorAll('[data-pose-left]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        pushUndoSnapshot();
+        sounds.playPop();
+        const cvs = document.getElementById(`vig-canvas-${editorState.selectedVig}`);
+        const cw = cvs?.width || 400;
+        const ch = cvs?.height || 280;
+        const posX = vig.charRight ? cw * 0.28 : cw * 0.5;
+        const presets = getPresetPoses(posX, ch - 60, 0.72);
+        if (presets[btn.dataset.poseLeft]) {
+          vig.poseLeft = presets[btn.dataset.poseLeft];
+          renderVignetteCanvas(vig, editorState.selectedVig, false);
+          refreshButtons();
+          scheduleSave();
+        }
+      });
+    });
+
+    panel.querySelectorAll('[data-pose-right]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        pushUndoSnapshot();
+        sounds.playPop();
+        const cvs = document.getElementById(`vig-canvas-${editorState.selectedVig}`);
+        const cw = cvs?.width || 400;
+        const ch = cvs?.height || 280;
+        const presets = getPresetPoses(cw * 0.72, ch - 60, 0.72);
+        if (presets[btn.dataset.poseRight]) {
+          vig.poseRight = presets[btn.dataset.poseRight];
+          renderVignetteCanvas(vig, editorState.selectedVig, false);
+          refreshButtons();
+          scheduleSave();
+        }
+      });
+    });
+
+    document.getElementById('flip-left-btn')?.addEventListener('click', () => {
+      pushUndoSnapshot();
+      sounds.playPop();
+      if (vig.charLeft?.type === 'drawing') {
+        vig.flipLeft = !vig.flipLeft;
+      } else if (vig.poseLeft) {
+        const cvs = document.getElementById(`vig-canvas-${editorState.selectedVig}`);
+        const centerX = vig.charRight ? (cvs?.width || 400) * 0.28 : (cvs?.width || 400) * 0.5;
+        vig.poseLeft = flipPoseHorizontally(vig.poseLeft, centerX);
+      }
+      renderVignetteCanvas(vig, editorState.selectedVig, false);
+      refreshButtons();
+      scheduleSave();
+    });
+
+    document.getElementById('flip-right-btn')?.addEventListener('click', () => {
+      pushUndoSnapshot();
+      sounds.playPop();
+      if (vig.charRight?.type === 'drawing') {
+        vig.flipRight = !vig.flipRight;
+      } else if (vig.poseRight) {
+        const cvs = document.getElementById(`vig-canvas-${editorState.selectedVig}`);
+        const centerX = (cvs?.width || 400) * 0.72;
+        vig.poseRight = flipPoseHorizontally(vig.poseRight, centerX);
+      }
+      renderVignetteCanvas(vig, editorState.selectedVig, false);
+      refreshButtons();
+      scheduleSave();
+    });
+
+    document.getElementById('create-more-chars-btn')?.addEventListener('click', () => {
+      sounds.playSparkle();
+      navigateFn('personajes');
+    });
+
+    // --- Diálogos Tab ---
+    panel.querySelectorAll('[data-pick-btype]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sounds.playPop();
+        editorState.draftBubbleType = btn.dataset.pickBtype;
+        panel.querySelectorAll('[data-pick-btype]').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    const addDraftBubble = () => {
+      const input = document.getElementById('bubble-draft-input');
+      const txt = (input?.value || '').trim();
+      if (!txt) {
+        showToast('¡Primero escribí lo que dice tu personaje! 💬', 'info');
+        input?.focus();
+        return;
+      }
+      pushUndoSnapshot();
+      sounds.playPop();
+      const offset = (vig.bubbles.length % 3) * 14;
+      vig.bubbles.push({
+        text: txt,
+        type: editorState.draftBubbleType,
+        x: Math.min(55, 8 + offset),
+        y: Math.min(55, 12 + offset),
+      });
+      editorState.draftBubbleText = '';
+      updateVig();
+      refreshPanel();
+      showToast('¡Globo agregado! Arrastralo donde quieras 💬');
+    };
+
+    document.getElementById('bubble-draft-input')?.addEventListener('input', (e) => {
+      editorState.draftBubbleText = e.target.value;
+    });
+    document.getElementById('bubble-draft-input')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addDraftBubble();
+    });
+    document.getElementById('add-bubble-btn')?.addEventListener('click', addDraftBubble);
+
+    panel.querySelectorAll('[data-edit-bubble-text]').forEach(input => {
+      input.addEventListener('input', () => {
+        const bi = parseInt(input.dataset.editBubbleText, 10);
+        if (!vig.bubbles[bi]) return;
+        vig.bubbles[bi].text = input.value;
+        const bEl = main.querySelector(`[data-drag-kind="bubbles"][data-drag-vig="${editorState.selectedVig}"][data-drag-idx="${bi}"] > span:last-child`);
+        if (bEl) bEl.textContent = input.value;
+        scheduleSave();
+      });
+    });
+
+    panel.querySelectorAll('[data-del-bubble-panel]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        pushUndoSnapshot();
+        sounds.playPop();
+        vig.bubbles.splice(parseInt(btn.dataset.delBubblePanel, 10), 1);
+        updateVig();
+        refreshPanel();
+      });
+    });
+
+    // --- Efectos y Fondo Tab ---
     panel.querySelectorAll('[data-set-bg]').forEach(btn => {
       btn.addEventListener('click', () => {
         pushUndoSnapshot();
         sounds.playPop();
         vig.background = btn.dataset.setBg;
         renderVignetteCanvas(vig, editorState.selectedVig, false);
-        panel.querySelectorAll('[data-set-bg]').forEach(b => b.classList.toggle('active', b.dataset.setBg === vig.background));
-        refreshUndoBtn();
+        panel.querySelectorAll('[data-set-bg]').forEach(b => b.classList.toggle('active', b === btn));
+        refreshButtons();
         scheduleSave();
       });
     });
 
-    // --- Efectos Tab ---
     panel.querySelectorAll('[data-toggle-fx]').forEach(btn => {
       btn.addEventListener('click', () => {
         pushUndoSnapshot();
@@ -1439,44 +1300,30 @@ function setupEditorEvents() {
           btn.classList.add('active');
         }
         renderVignetteFX(vig, editorState.selectedVig, false);
-        refreshUndoBtn();
+        refreshButtons();
         scheduleSave();
       });
-    });
-
-    document.getElementById('clear-fx-btn')?.addEventListener('click', () => {
-      pushUndoSnapshot();
-      sounds.playPop();
-      vig.activeEffects = [];
-      renderVignetteFX(vig, editorState.selectedVig, false);
-      panel.querySelectorAll('[data-toggle-fx]').forEach(b => b.classList.remove('active'));
-      refreshUndoBtn();
-      scheduleSave();
-      showToast('Efectos eliminados 🗑️');
     });
 
     panel.querySelectorAll('[data-add-sfx]').forEach(btn => {
       btn.addEventListener('click', () => {
         pushUndoSnapshot();
         sounds.playSparkle();
-        const sf = MANGA_SFX[parseInt(btn.dataset.addSfx, 10)];
+        const sf = KID_SFX[parseInt(btn.dataset.addSfx, 10)];
         if (!vig.sfx) vig.sfx = [];
         vig.sfx.push({
           text: sf.text,
           style: sf.style,
           color: sf.color,
-          x: 15 + Math.round(Math.random() * 45),
-          y: 20 + Math.round(Math.random() * 35),
+          x: 16 + Math.round(Math.random() * 40),
+          y: 22 + Math.round(Math.random() * 35),
         });
         updateVig();
-        panel.innerHTML = renderPanelContent();
-        setupPanelClicks();
-        showToast(`¡${sf.label} añadido! 💥`);
+        showToast(`¡${sf.label} agregado! 💥`);
       });
     });
 
     document.getElementById('custom-sfx-text')?.addEventListener('input', (e) => { editorState.customSfxText = e.target.value; });
-    document.getElementById('custom-sfx-style')?.addEventListener('change', (e) => { editorState.customSfxStyle = e.target.value; });
     document.getElementById('custom-sfx-color')?.addEventListener('input', (e) => { editorState.customSfxColor = e.target.value; });
     document.getElementById('add-custom-sfx-btn')?.addEventListener('click', () => {
       const txt = (document.getElementById('custom-sfx-text')?.value || '').trim();
@@ -1486,276 +1333,60 @@ function setupEditorEvents() {
       if (!vig.sfx) vig.sfx = [];
       vig.sfx.push({
         text: txt,
-        style: editorState.customSfxStyle,
+        style: 'impact',
         color: editorState.customSfxColor,
         x: 18 + Math.round(Math.random() * 40),
-        y: 22 + Math.round(Math.random() * 35),
+        y: 24 + Math.round(Math.random() * 30),
       });
       updateVig();
-      panel.innerHTML = renderPanelContent();
-      setupPanelClicks();
-      showToast(`¡${txt} añadido! 💥`);
+      showToast(`¡${txt} agregado! 💥`);
     });
 
-    panel.querySelectorAll('[data-del-sfx]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        pushUndoSnapshot();
-        sounds.playPop();
-        vig.sfx.splice(parseInt(btn.dataset.delSfx, 10), 1);
-        updateVig();
-        panel.innerHTML = renderPanelContent();
-        setupPanelClicks();
-        showToast('Onomatopeya eliminada 🗑️');
-      });
-    });
-
-    // --- Diálogos Tab ---
-    const addBubble = (inputId, typeKey, x, y) => {
-      const input = document.getElementById(inputId);
-      const txt = (input?.value || '').trim();
-      if (!txt) return;
-      pushUndoSnapshot();
-      sounds.playPop();
-      if (inputId === 'msg1-input') editorState.msg1 = txt;
-      else editorState.msg2 = txt;
-      vig.bubbles.push({ text: txt, type: editorState[typeKey], x, y });
-      updateVig();
-      panel.innerHTML = renderPanelContent();
-      setupPanelClicks();
-      showToast('Globo añadido 💬');
-    };
-
-    document.getElementById('type-select-1')?.addEventListener('change', (e) => { editorState.bubbleType1 = e.target.value; });
-    document.getElementById('type-select-2')?.addEventListener('change', (e) => { editorState.bubbleType2 = e.target.value; });
-    document.getElementById('add-msg1-btn')?.addEventListener('click', () => addBubble('msg1-input', 'bubbleType1', 8, 12));
-    document.getElementById('add-msg2-btn')?.addEventListener('click', () => addBubble('msg2-input', 'bubbleType2', 45, 16));
-    document.getElementById('msg1-input')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') addBubble('msg1-input', 'bubbleType1', 8, 12); });
-    document.getElementById('msg2-input')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') addBubble('msg2-input', 'bubbleType2', 45, 16); });
-
-    panel.querySelectorAll('[data-edit-bubble-text]').forEach(input => {
-      input.addEventListener('input', () => {
-        const bi = parseInt(input.dataset.editBubbleText, 10);
-        if (!vig.bubbles[bi]) return;
-        vig.bubbles[bi].text = input.value;
-        const bEl = main.querySelector(`[data-drag-kind="bubbles"][data-drag-vig="${editorState.selectedVig}"][data-drag-idx="${bi}"] > span`);
-        if (bEl) bEl.textContent = input.value;
-        scheduleSave();
-      });
-    });
-
-    panel.querySelectorAll('[data-edit-bubble-type]').forEach(sel => {
-      sel.addEventListener('change', () => {
-        const bi = parseInt(sel.dataset.editBubbleType, 10);
-        if (!vig.bubbles[bi]) return;
-        pushUndoSnapshot();
-        vig.bubbles[bi].type = sel.value;
-        updateVig();
-      });
-    });
-
-    panel.querySelectorAll('[data-del-bubble-panel]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        pushUndoSnapshot();
-        sounds.playPop();
-        vig.bubbles.splice(parseInt(btn.dataset.delBubblePanel, 10), 1);
-        updateVig();
-        panel.innerHTML = renderPanelContent();
-        setupPanelClicks();
-        showToast('Globo eliminado 🗑️');
-      });
-    });
-
-    panel.querySelectorAll('[data-move-bubble]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        sounds.playPop();
-        const bIdx = parseInt(btn.dataset.moveBubble, 10);
-        const dir = btn.dataset.dir;
-        const b = vig.bubbles[bIdx];
-        if (!b) return;
-        if (dir === 'up') b.y = Math.max(0, b.y - 8);
-        else if (dir === 'down') b.y = Math.min(82, b.y + 8);
-        else if (dir === 'left') b.x = Math.max(0, b.x - 8);
-        else if (dir === 'right') b.x = Math.min(80, b.x + 8);
-        updateVig();
-      });
-    });
-
-    // --- Personajes Tab ---
-    document.getElementById('select-char-left')?.addEventListener('change', (e) => {
-      pushUndoSnapshot();
-      sounds.playPop();
-      const val = e.target.value;
-      vig.charLeft = val === 'none' ? null : deepClone(myChars.find(c => c.id === val) || null);
-      vig.poseLeft = null;
-      renderVignetteCanvas(vig, editorState.selectedVig, false);
-      panel.innerHTML = renderPanelContent();
-      setupPanelClicks();
-      refreshUndoBtn();
-      scheduleSave();
-    });
-
-    document.getElementById('select-char-right')?.addEventListener('change', (e) => {
-      pushUndoSnapshot();
-      sounds.playPop();
-      const val = e.target.value;
-      vig.charRight = val === 'none' ? null : deepClone(myChars.find(c => c.id === val) || null);
-      vig.poseRight = null;
-      renderVignetteCanvas(vig, editorState.selectedVig, false);
-      panel.innerHTML = renderPanelContent();
-      setupPanelClicks();
-      refreshUndoBtn();
-      scheduleSave();
-    });
-
-    panel.querySelectorAll('[data-pose-left]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        pushUndoSnapshot();
-        sounds.playPop();
-        const cvs = document.getElementById(`vig-canvas-${editorState.selectedVig}`);
-        const cw = cvs?.width || 400;
-        const ch = cvs?.height || 300;
-        const posX = vig.charRight ? cw * 0.28 : cw * 0.5;
-        const presets = getPresetPoses(posX, ch - 60, 0.75);
-        if (presets[btn.dataset.poseLeft]) {
-          vig.poseLeft = presets[btn.dataset.poseLeft];
-          renderVignetteCanvas(vig, editorState.selectedVig, false);
-          refreshUndoBtn();
-          scheduleSave();
-        }
-      });
-    });
-
-    panel.querySelectorAll('[data-pose-right]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        pushUndoSnapshot();
-        sounds.playPop();
-        const cvs = document.getElementById(`vig-canvas-${editorState.selectedVig}`);
-        const cw = cvs?.width || 400;
-        const ch = cvs?.height || 300;
-        const presets = getPresetPoses(cw * 0.72, ch - 60, 0.75);
-        if (presets[btn.dataset.poseRight]) {
-          vig.poseRight = presets[btn.dataset.poseRight];
-          renderVignetteCanvas(vig, editorState.selectedVig, false);
-          refreshUndoBtn();
-          scheduleSave();
-        }
-      });
-    });
-
-    document.getElementById('flip-left-btn')?.addEventListener('click', () => {
-      if (!vig.poseLeft) return;
-      pushUndoSnapshot();
-      sounds.playPop();
-      const cvs = document.getElementById(`vig-canvas-${editorState.selectedVig}`);
-      const centerX = vig.charRight ? (cvs?.width || 400) * 0.28 : (cvs?.width || 400) * 0.5;
-      vig.poseLeft = flipPoseHorizontally(vig.poseLeft, centerX);
-      renderVignetteCanvas(vig, editorState.selectedVig, false);
-      refreshUndoBtn();
-      scheduleSave();
-    });
-
-    document.getElementById('flip-right-btn')?.addEventListener('click', () => {
-      if (!vig.poseRight) return;
-      pushUndoSnapshot();
-      sounds.playPop();
-      const cvs = document.getElementById(`vig-canvas-${editorState.selectedVig}`);
-      const centerX = (cvs?.width || 400) * 0.72;
-      vig.poseRight = flipPoseHorizontally(vig.poseRight, centerX);
-      renderVignetteCanvas(vig, editorState.selectedVig, false);
-      refreshUndoBtn();
-      scheduleSave();
-    });
-
-    document.getElementById('swap-chars-btn')?.addEventListener('click', () => {
-      pushUndoSnapshot();
-      sounds.playPop();
-      [vig.charLeft, vig.charRight] = [vig.charRight, vig.charLeft];
-      vig.poseLeft = null;
-      vig.poseRight = null;
-      renderVignetteCanvas(vig, editorState.selectedVig, false);
-      panel.innerHTML = renderPanelContent();
-      setupPanelClicks();
-      refreshUndoBtn();
-      scheduleSave();
-      showToast('Personajes intercambiados 🔄');
-    });
-
-    // --- Objetos Tab ---
     panel.querySelectorAll('[data-item-add]').forEach(btn => {
       btn.addEventListener('click', () => {
         pushUndoSnapshot();
         sounds.playSparkle();
-        const item = ITEMS_AND_OBJECTS[parseInt(btn.dataset.itemAdd, 10)];
+        const item = KID_STICKERS[parseInt(btn.dataset.itemAdd, 10)];
         if (!vig.items) vig.items = [];
-        vig.items.push({ emoji: item.emoji, x: 20 + Math.round(Math.random() * 45), y: 40 + Math.round(Math.random() * 25) });
+        vig.items.push({ emoji: item.emoji, x: 22 + Math.round(Math.random() * 40), y: 40 + Math.round(Math.random() * 25) });
         updateVig();
-        panel.innerHTML = renderPanelContent();
-        setupPanelClicks();
-        showToast(`${item.label} añadido! ⚔️`);
+        showToast(`${item.emoji} agregado!`);
       });
     });
 
-    panel.querySelectorAll('[data-pet-add]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        pushUndoSnapshot();
-        sounds.playSparkle();
-        const pet = ANIMALS_AND_PETS[parseInt(btn.dataset.petAdd, 10)];
-        if (!vig.items) vig.items = [];
-        vig.items.push({ emoji: pet.emoji, x: 20 + Math.round(Math.random() * 45), y: 45 + Math.round(Math.random() * 25) });
-        updateVig();
-        panel.innerHTML = renderPanelContent();
-        setupPanelClicks();
-        showToast(`${pet.label} añadido! 🐉`);
-      });
-    });
-
-    document.getElementById('clear-items-btn')?.addEventListener('click', () => {
-      pushUndoSnapshot();
-      sounds.playPop();
-      vig.items = [];
-      updateVig();
-      panel.innerHTML = renderPanelContent();
-      setupPanelClicks();
-      showToast('Objetos eliminados 🗑️');
-    });
-
-    // --- Página Tab ---
+    // --- Estilo Tab ---
     panel.querySelectorAll('[data-set-theme]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const t = MANGA_THEMES.find(th => th.id === btn.dataset.setTheme);
-        if (t) {
-          pushUndoSnapshot();
-          sounds.playSparkle();
-          editorState.currentTheme = t;
-          persistState();
-          renderEditor();
-          showToast(`Tema "${t.label}" aplicado! 🎨`, 'success');
-        }
-      });
-    });
-
-    panel.querySelectorAll('[data-set-border]').forEach(btn => {
-      btn.addEventListener('click', () => {
+        const t = COMIC_THEMES.find(th => th.id === btn.dataset.setTheme);
+        if (!t) return;
         pushUndoSnapshot();
-        sounds.playPop();
-        editorState.panelBorder = btn.dataset.setBorder;
-        updateVig();
-        panel.querySelectorAll('[data-set-border]').forEach(b => b.classList.toggle('active', b.dataset.setBorder === editorState.panelBorder));
-      });
-    });
-
-    panel.querySelectorAll('[data-set-texture]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        pushUndoSnapshot();
-        sounds.playPop();
-        editorState.pageTexture = btn.dataset.setTexture;
+        sounds.playSparkle();
+        editorState.currentTheme = t;
         persistState();
-        renderEditor();
+        renderEditor(navigateFn);
+      });
+    });
+
+    document.getElementById('reset-comic-btn')?.addEventListener('click', () => {
+      showModal({
+        title: '¿Empezar una historieta nueva?',
+        message: 'Se van a limpiar los cuadros actuales para hacer una historia nueva.',
+        confirmText: '✨ Sí, empezar nueva',
+        cancelText: 'Cancelar',
+        type: 'danger',
+        onConfirm: () => {
+          pushUndoSnapshot();
+          editorState.comicTitle = '¡MI NUEVA HISTORIA!';
+          editorState.selectedVig = 0;
+          editorState.vignettes = Array.from({ length: editorState.currentLayout.count }, (_, i) => createVignette(i + 1));
+          persistState();
+          renderEditor(navigateFn);
+          showToast('¡Lista para crear! ✨', 'success');
+        }
       });
     });
   }
 
-  /* Render mini background previews in the Fondos tab */
   function renderBgPreviews() {
     document.querySelectorAll('[data-bg-preview]').forEach(canvas => {
       const bgId = canvas.dataset.bgPreview;

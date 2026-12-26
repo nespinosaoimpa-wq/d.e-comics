@@ -6,7 +6,7 @@
 
 import { renderMangaBackground } from './manga-backgrounds.js';
 import { renderMangaEffect } from './manga-fx.js';
-import { renderSkeleton, getPresetPoses } from './skeletal-rig.js';
+import { renderCharacterOnPanel, loadImageAsync } from './character-renderer.js';
 
 function wrapText(ctx, text, maxWidth) {
   const words = String(text || '').split(/\s+/);
@@ -306,6 +306,17 @@ export async function exportComicToPNG(editorState) {
   ctx.fillText(issueText, pad + innerW - issueW / 2 - 20, pad + headerH / 2);
   ctx.textAlign = 'left';
 
+  // Preload any hand-drawn character images before compositing
+  const drawnImages = new Map();
+  for (const vig of editorState.vignettes) {
+    for (const ch of [vig.charLeft, vig.charRight]) {
+      if (ch && ch.type === 'drawing' && ch.drawingDataUrl && !drawnImages.has(ch.drawingDataUrl)) {
+        const img = await loadImageAsync(ch.drawingDataUrl);
+        if (img) drawnImages.set(ch.drawingDataUrl, img);
+      }
+    }
+  }
+
   // Render each vignette panel
   const contentTop = pad + headerH + 14;
   editorState.vignettes.forEach((vig, i) => {
@@ -327,44 +338,33 @@ export async function exportComicToPNG(editorState) {
       pCtx.fillRect(0, 0, pCanvas.width, pCanvas.height);
     }
 
-    // Characters (scaled to panel)
+    // Characters (supports both rigged characters with capes/weapons and hand-drawn characters)
     const isSingle = !vig.charRight;
     if (vig.charLeft) {
-      const posX = isSingle ? pCanvas.width * 0.5 : pCanvas.width * 0.28;
-      const pose = vig.poseLeft
-        ? scalePoseForExport(vig.poseLeft, pCanvas.width, pCanvas.height, vig.refW, vig.refH)
-        : getPresetPoses(posX, pCanvas.height - 60, 0.85).kamehameha;
-      renderSkeleton(pCtx, pose, {
-        skinColor: vig.charLeft.skinColor || '#ffdbac',
-        shirtColor: vig.charLeft.shirtColor || '#f59e0b',
-        pantsColor: vig.charLeft.pantsColor || '#1e3a8a',
-        hairColor: vig.charLeft.hairColor || '#ffd500',
-        eyeColor: vig.charLeft.eyeColor || '#00e5ff',
-        eyeStyle: vig.charLeft.eyeStyle || 'saiyan_cyan',
-        mouthStyle: vig.charLeft.mouthStyle || 'grin_teeth',
-        hairStyle: vig.charLeft.hairStyle || 'goku_saiyan',
-        auraEffect: vig.charLeft.auraEffect || 'ki_golden',
-        hasCape: vig.charLeft.hasCape || false,
-        limbThickness: 10,
-      }, { showJoints: false });
+      renderCharacterOnPanel(pCtx, vig.charLeft, {
+        slot: isSingle ? 'center' : 'left',
+        panelW: pCanvas.width,
+        panelH: pCanvas.height,
+        pose: vig.poseLeft,
+        refW: vig.refW,
+        refH: vig.refH,
+        flip: Boolean(vig.flipLeft),
+        showJoints: false,
+        loadedImage: vig.charLeft.drawingDataUrl ? drawnImages.get(vig.charLeft.drawingDataUrl) : null,
+      });
     }
     if (vig.charRight) {
-      const pose = vig.poseRight
-        ? scalePoseForExport(vig.poseRight, pCanvas.width, pCanvas.height, vig.refW, vig.refH)
-        : getPresetPoses(pCanvas.width * 0.72, pCanvas.height - 60, 0.85).ninja;
-      renderSkeleton(pCtx, pose, {
-        skinColor: vig.charRight.skinColor || '#ffdbac',
-        shirtColor: vig.charRight.shirtColor || '#ffd500',
-        pantsColor: vig.charRight.pantsColor || '#78350f',
-        hairColor: vig.charRight.hairColor || '#ffffff',
-        eyeColor: vig.charRight.eyeColor || '#111111',
-        eyeStyle: vig.charRight.eyeStyle || 'saitama_derp',
-        mouthStyle: vig.charRight.mouthStyle || 'smile',
-        hairStyle: vig.charRight.hairStyle || 'saitama_bald',
-        auraEffect: vig.charRight.auraEffect || 'none',
-        hasCape: vig.charRight.hasCape ?? true,
-        limbThickness: 10,
-      }, { showJoints: false });
+      renderCharacterOnPanel(pCtx, vig.charRight, {
+        slot: 'right',
+        panelW: pCanvas.width,
+        panelH: pCanvas.height,
+        pose: vig.poseRight,
+        refW: vig.refW,
+        refH: vig.refH,
+        flip: Boolean(vig.flipRight),
+        showJoints: false,
+        loadedImage: vig.charRight.drawingDataUrl ? drawnImages.get(vig.charRight.drawingDataUrl) : null,
+      });
     }
 
     // FX overlays

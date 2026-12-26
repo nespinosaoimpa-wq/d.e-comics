@@ -470,8 +470,11 @@ export function renderSkeleton(ctx, pose, style = {}, options = {}) {
     ctx.lineTo(pose.rFoot.x + 40, pose.rFoot.y + 20);
     ctx.lineTo(pose.lFoot.x - 40, pose.lFoot.y + 20);
     ctx.closePath();
-    ctx.fillStyle = '#ffffff'; ctx.fill();
-    ctx.lineWidth = 3; ctx.strokeStyle = '#111'; ctx.stroke();
+    ctx.fillStyle = style.capeColor || '#ef4444';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#111';
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -540,6 +543,9 @@ export function renderSkeleton(ctx, pose, style = {}, options = {}) {
   drawNodeSphere(pose.lFoot, pantsColor, 9);
   drawNodeSphere(pose.rFoot, pantsColor, 9);
 
+  // 6.5. Draw Equipped Weapon / Power
+  drawWeaponInHand(ctx, pose, style.weapon || 'none');
+
   // 7. Render Vector Head
   drawVectorHead(ctx, pose.head, 32, style);
 
@@ -558,6 +564,168 @@ export function renderSkeleton(ctx, pose, style = {}, options = {}) {
       ctx.strokeStyle = '#ffffff';
       ctx.stroke();
     });
+  }
+
+  ctx.restore();
+}
+
+function drawStarShape(ctx, cx, cy, spikes, outerR, innerR) {
+  let rot = (Math.PI / 2) * 3;
+  const step = Math.PI / spikes;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - outerR);
+  for (let i = 0; i < spikes; i++) {
+    ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+    rot += step;
+    ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+    rot += step;
+  }
+  ctx.closePath();
+}
+
+function drawWeaponInHand(ctx, pose, weapon) {
+  if (!weapon || weapon === 'none') return;
+  const hand = weapon === 'shield' ? (pose.lHand || pose.rHand) : (pose.rHand || pose.lHand);
+  if (!hand) return;
+
+  ctx.save();
+  ctx.translate(hand.x, hand.y);
+
+  switch (weapon) {
+    case 'sword': {
+      ctx.rotate(-0.65);
+      // Handle
+      ctx.fillStyle = '#5d4037';
+      ctx.fillRect(-4, 0, 8, 18);
+      // Crossguard
+      ctx.fillStyle = '#ffd500';
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 2;
+      ctx.fillRect(-16, -4, 32, 7);
+      ctx.strokeRect(-16, -4, 32, 7);
+      // Blade
+      ctx.beginPath();
+      ctx.moveTo(-6, -4);
+      ctx.lineTo(-5, -66);
+      ctx.lineTo(0, -78);
+      ctx.lineTo(5, -66);
+      ctx.lineTo(6, -4);
+      ctx.closePath();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fill();
+      ctx.stroke();
+      // Shine line
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.lineTo(0, -68);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      break;
+    }
+    case 'laser_sword': {
+      ctx.rotate(-0.65);
+      // Handle
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 2;
+      ctx.fillRect(-5, -4, 10, 22);
+      ctx.strokeRect(-5, -4, 10, 22);
+      // Glowing energy blade
+      ctx.shadowColor = '#00e5ff';
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = '#00e5ff';
+      ctx.beginPath();
+      ctx.roundRect(-5, -78, 10, 74, 5);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.roundRect(-2, -74, 4, 68, 2);
+      ctx.fill();
+      break;
+    }
+    case 'magic_wand': {
+      ctx.rotate(-0.55);
+      // Wand stick
+      ctx.fillStyle = '#ec4899';
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 2;
+      ctx.fillRect(-3, -52, 6, 62);
+      ctx.strokeRect(-3, -52, 6, 62);
+      // Glowing star tip
+      ctx.shadowColor = '#ffd500';
+      ctx.shadowBlur = 14;
+      drawStarShape(ctx, 0, -58, 5, 16, 7);
+      ctx.fillStyle = '#ffd500';
+      ctx.fill();
+      ctx.strokeStyle = '#b45309';
+      ctx.stroke();
+      break;
+    }
+    case 'shield': {
+      // Hero shield on left hand
+      ctx.beginPath();
+      ctx.moveTo(0, -28);
+      ctx.quadraticCurveTo(28, -24, 24, 6);
+      ctx.quadraticCurveTo(18, 24, 0, 34);
+      ctx.quadraticCurveTo(-18, 24, -24, 6);
+      ctx.quadraticCurveTo(-28, -24, 0, -28);
+      ctx.closePath();
+      ctx.fillStyle = '#2563eb';
+      ctx.fill();
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#111';
+      ctx.stroke();
+      drawStarShape(ctx, 0, 2, 5, 11, 5);
+      ctx.fillStyle = '#ffd500';
+      ctx.fill();
+      break;
+    }
+    case 'hammer': {
+      ctx.rotate(-0.55);
+      ctx.fillStyle = '#78350f';
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 2;
+      ctx.fillRect(-4, -52, 8, 66);
+      ctx.strokeRect(-4, -52, 8, 66);
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.roundRect(-22, -70, 44, 24, 5);
+      ctx.fill();
+      ctx.stroke();
+      // Lightning bolt emblem
+      ctx.fillStyle = '#ffd500';
+      ctx.beginPath();
+      ctx.moveTo(2, -66); ctx.lineTo(-6, -57); ctx.lineTo(0, -57);
+      ctx.lineTo(-4, -49); ctx.lineTo(7, -59); ctx.lineTo(1, -59);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    }
+    case 'fire_orb': {
+      ctx.shadowColor = '#ff5722';
+      ctx.shadowBlur = 18;
+      const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 26);
+      g.addColorStop(0, '#fff59d');
+      g.addColorStop(0.5, '#ff9800');
+      g.addColorStop(1, 'rgba(255,23,68,0.85)');
+      ctx.beginPath();
+      ctx.arc(0, 0, 24, 0, Math.PI * 2);
+      ctx.fillStyle = g;
+      ctx.fill();
+      break;
+    }
+    case 'star_power': {
+      ctx.shadowColor = '#ffd500';
+      ctx.shadowBlur = 16;
+      drawStarShape(ctx, 0, 0, 5, 22, 10);
+      ctx.fillStyle = '#ffd500';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#fff';
+      ctx.stroke();
+      break;
+    }
   }
 
   ctx.restore();
