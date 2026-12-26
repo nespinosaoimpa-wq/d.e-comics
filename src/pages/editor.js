@@ -464,7 +464,7 @@ function renderVignetteCanvas(vig, i, isPreview = false) {
     ctx.fillRect(0, 0, w, h);
   }
 
-  const showJoints = !isPreview && i === editorState.selectedVig;
+  const showJoints = !isPreview && i === editorState.selectedVig && editorState.isDraggingJoint;
   const isSingleChar = !vig.charRight;
 
   if (!isPreview) {

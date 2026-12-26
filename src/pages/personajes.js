@@ -74,6 +74,63 @@ const AURA_EFFECTS = [
   { id: 'kamehameha', label: 'Rayo Láser', icon: 'shout', color: '#0891b2', bg: '#cffafe' },
 ];
 
+const HERO_PRESETS = [
+  {
+    id: 'capitana',
+    label: 'Capitana',
+    tag: 'Marvel',
+    icon: 'shield',
+    color: '#e62429',
+    bg: '#fee2e2',
+    data: { name: 'Capitana Estelar', role: 'hero', skinColor: '#ffdbac', hairStyle: 'anime_spiky', hairColor: '#ffd500', eyeStyle: 'anime', eyeColor: '#0284c7', mouthStyle: 'smile', shirtColor: '#1d4ed8', pantsColor: '#e62429', hasCape: true, capeColor: '#e62429', weapon: 'shield', auraEffect: 'ki_blue' }
+  },
+  {
+    id: 'caballero',
+    label: 'Nocturno',
+    tag: 'DC',
+    icon: 'mask',
+    color: '#1e293b',
+    bg: '#e2e8f0',
+    data: { name: 'Caballero Nocturno', role: 'hero', skinColor: '#f1c27d', hairStyle: 'ninja_hood', hairColor: '#1b1c1c', eyeStyle: 'hero_mask', eyeColor: '#ffffff', mouthStyle: 'angry_grit', shirtColor: '#1e293b', pantsColor: '#000000', hasCape: true, capeColor: '#111827', weapon: 'laser_sword', auraEffect: 'ki_blue' }
+  },
+  {
+    id: 'princesa',
+    label: 'Princesa',
+    tag: 'Disney',
+    icon: 'crown',
+    color: '#db2777',
+    bg: '#fce7f3',
+    data: { name: 'Princesa Estelar', role: 'hero', skinColor: '#ffdbac', hairStyle: 'corona_oro', hairColor: '#ff9800', eyeStyle: 'happy_star', eyeColor: '#9c27b0', mouthStyle: 'smile', shirtColor: '#ec4899', pantsColor: '#701a75', hasCape: true, capeColor: '#ffd500', weapon: 'magic_wand', auraEffect: 'ki_golden' }
+  },
+  {
+    id: 'trueno',
+    label: 'Trueno',
+    tag: 'Marvel',
+    icon: 'hammer',
+    color: '#b91c1c',
+    bg: '#ffedd5',
+    data: { name: 'Guerrero Trueno', role: 'hero', skinColor: '#ffdbac', hairStyle: 'goku_saiyan', hairColor: '#ffd500', eyeStyle: 'saiyan_cyan', eyeColor: '#00d8ff', mouthStyle: 'grin_teeth', shirtColor: '#1e293b', pantsColor: '#1e3a8a', hasCape: true, capeColor: '#ef4444', weapon: 'hammer', auraEffect: 'ki_blue' }
+  },
+  {
+    id: 'velocista',
+    label: 'Rayo',
+    tag: 'DC',
+    icon: 'bolt',
+    color: '#d97706',
+    bg: '#fef3c7',
+    data: { name: 'Velocista Rayo', role: 'hero', skinColor: '#e0ac69', hairStyle: 'gorra_cool', hairColor: '#ef4444', eyeStyle: 'hero_mask', eyeColor: '#ffd500', mouthStyle: 'grin_teeth', shirtColor: '#ef4444', pantsColor: '#d32f2f', hasCape: false, capeColor: '#ffd500', weapon: 'star_power', auraEffect: 'ki_golden' }
+  },
+  {
+    id: 'hechicera',
+    label: 'Hechicera',
+    tag: 'Fantasía',
+    icon: 'sparkle',
+    color: '#7c3aed',
+    bg: '#ede9fe',
+    data: { name: 'Maga Galáctica', role: 'villain', skinColor: '#f1c27d', hairStyle: 'coletas_rosa', hairColor: '#9c27b0', eyeStyle: 'sharingan_red', eyeColor: '#ec4899', mouthStyle: 'smile', shirtColor: '#8b5cf6', pantsColor: '#1e293b', hasCape: true, capeColor: '#8b5cf6', weapon: 'fire_orb', auraEffect: 'cyber_purple' }
+  },
+];
+
 function escapeHTML(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -101,6 +158,7 @@ let charState = {
   weapon: 'magic_wand',
   name: 'Mi Héroe',
   pose: null,
+  showJoints: false,
   activeJoint: null,
   isDragging: false,
   // Drawing mode state
@@ -205,8 +263,23 @@ function renderBuildMode() {
         ${renderNameRoleAndSave(false)}
       </div>
 
-      <!-- Right: 4 Simple Kid-Friendly Tabs -->
+      <!-- Right: 1-Click Inspiration + 4 Simple Tabs -->
       <div style="flex:1;min-width:300px;display:flex;flex-direction:column;gap:14px">
+        <div class="studio-card" style="padding:12px 14px">
+          <div style="font-family:var(--font-display);font-weight:700;font-size:0.8rem;letter-spacing:0.05em;text-transform:uppercase;color:var(--on-surface-variant);margin-bottom:8px">
+            Inspiración rápida (tocá un estilo para empezar)
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px">
+            ${HERO_PRESETS.map(p => `
+              <button class="kid-card squishy" data-hero-preset="${p.id}" style="padding:8px 6px;gap:4px">
+                ${iconBadge(p.icon, p.color, p.bg, 34, 18)}
+                <span style="font-size:0.74rem">${p.label}</span>
+                <span style="font-size:0.62rem;color:var(--on-surface-variant);font-weight:600">${p.tag}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
           ${[
             { id: 'Partes', icon: 'puzzle', label: 'Partes' },
@@ -524,7 +597,7 @@ function setupRigCanvas() {
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     renderSkeleton(ctx, charState.pose, getStyleOptions(), {
-      showJoints: true,
+      showJoints: charState.showJoints || charState.isDragging,
       activeJoint: charState.activeJoint,
     });
   }
@@ -791,6 +864,18 @@ function setupEvents(navigate) {
     sounds.playPop();
     charState.mode = 'build';
     renderPersonajes(navigate);
+  });
+
+  // 1-Click Hero Archetype Presets
+  main.querySelectorAll('[data-hero-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const preset = HERO_PRESETS.find(p => p.id === btn.dataset.heroPreset);
+      if (!preset) return;
+      sounds.playSparkle();
+      Object.assign(charState, preset.data);
+      renderPersonajes(navigate);
+      showToast(`Estilo "${preset.data.name}" listo para editar`);
+    });
   });
 
   document.getElementById('mode-draw-btn')?.addEventListener('click', () => {
