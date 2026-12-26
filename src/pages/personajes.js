@@ -17,6 +17,12 @@ import {
   moveJoint,
 } from '../services/skeletal-rig.js';
 import { svgIcon, iconBadge, getCharAvatarIcon } from '../components/icons.js';
+import {
+  recognizeAndCorrectStroke,
+  mirrorShapeHorizontally,
+  drawCorrectedShape,
+  exportDrawingWithStickerHalo,
+} from '../services/smart-draw.js';
 
 const SKIN_COLORS = ['#ffdbac', '#f1c27d', '#e0ac69', '#8d5524', '#ffe082', '#f8bbd0', '#c8e6c9'];
 const HAIR_COLORS = ['#ffd500', '#ff007f', '#00baff', '#ff3b3b', '#9c27b0', '#4caf50', '#ff9800', '#1b1c1c', '#ffffff'];
@@ -165,6 +171,8 @@ let charState = {
   drawColor: '#111111',
   drawSize: 10,
   drawTool: 'brush', // 'brush' | 'eraser'
+  autoCorrect: true,
+  mirrorMode: false,
   showGuide: true,
   drawHistory: [],
   hasDrawnStrokes: false,
@@ -317,6 +325,8 @@ function renderDrawMode() {
             <div style="display:flex;gap:6px;flex-wrap:wrap">
               <button class="tag squishy ${charState.drawTool === 'brush' ? 'active' : ''}" id="draw-tool-brush">${svgIcon('brush', 15)} Pincel</button>
               <button class="tag squishy ${charState.drawTool === 'eraser' ? 'active' : ''}" id="draw-tool-eraser">${svgIcon('eraser', 15)} Borrador</button>
+              <button class="tag squishy ${charState.autoCorrect ? 'active' : ''}" id="draw-toggle-autocorrect" title="Endereza líneas y círculos automáticamente">${svgIcon('sparkle', 15)} Auto-Corregir</button>
+              <button class="tag squishy ${charState.mirrorMode ? 'active' : ''}" id="draw-toggle-mirror" title="Dibuja ambos lados iguales">${svgIcon('flip', 15)} Espejo</button>
               <button class="tag squishy ${charState.showGuide ? 'active' : ''}" id="draw-toggle-guide">${svgIcon('guide', 15)} Guía</button>
             </div>
             <div style="display:flex;gap:6px">
@@ -325,8 +335,9 @@ function renderDrawMode() {
             </div>
           </div>
 
-          <!-- Canvas Wrapper with optional light silhouette guide -->
+          <!-- Canvas Wrapper with optional light silhouette guide & symmetry axis -->
           <div class="studio-dot-grid" style="position:relative;width:100%;height:380px;border-radius:18px;overflow:hidden;border:2px dashed #c7d2fe">
+            <div id="draw-mirror-line" style="position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:repeating-linear-gradient(to bottom, #e62429 0 8px, transparent 8px 16px);pointer-events:none;z-index:1;opacity:${charState.mirrorMode ? '0.45' : '0'};transition:opacity 0.2s"></div>
             <svg id="draw-guide-svg" viewBox="0 0 300 360"
                  style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:${charState.showGuide ? '0.18' : '0'};transition:opacity 0.2s">
               <circle cx="150" cy="78" r="42" fill="none" stroke="#64748b" stroke-width="4" stroke-dasharray="8 6"/>
@@ -369,8 +380,9 @@ function renderDrawMode() {
 
       <!-- Right: Name, Role, Save -->
       <div style="flex:0 0 320px;max-width:100%;display:flex;flex-direction:column;gap:12px">
-        <div style="background:var(--primary-fixed);padding:14px;border-radius:18px;border:3px solid var(--primary-fixed-dim);font-family:var(--font-display);font-weight:700;font-size:0.88rem;color:var(--on-primary-container)">
-          💡 ¡Tip mágico! Dibujá a tu personaje en el medio del cuadro. Después lo podés poner como Protagonista o Antagonista en tu historieta.
+        <div class="studio-card" style="padding:14px;background:#fff5f5;border:1.5px solid #fecaca;font-family:var(--font-body);font-weight:600;font-size:0.86rem;color:#991b1b;display:flex;gap:10px;align-items:flex-start">
+          ${iconBadge('sparkle', '#e62429', '#fee2e2', 34, 18)}
+          <span><strong>Auto-Corregir activo:</strong> tus círculos y líneas se enderezan solos al soltar. Activá <strong>Espejo</strong> para dibujar ambos lados iguales.</span>
         </div>
         ${renderNameRoleAndSave(true)}
       </div>
@@ -685,6 +697,8 @@ function setupDrawCanvas() {
 
   let drawing = false;
   let lastPt = null;
+  let rawStroke = [];
+  let preStrokeSnapshot = null;
 
   const getPos = (e) => {
     const rect = canvas.getBoundingClientRect();
@@ -695,27 +709,7 @@ function setupDrawCanvas() {
     };
   };
 
-  const startDraw = (e) => {
-    e.preventDefault();
-    drawing = true;
-    lastPt = getPos(e);
-    charState.hasDrawnStrokes = true;
-    ctx.beginPath();
-    ctx.arc(lastPt.x, lastPt.y, (charState.drawTool === 'eraser' ? charState.drawSize * 1.6 : charState.drawSize) / 2, 0, Math.PI * 2);
-    if (charState.drawTool === 'eraser') {
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.fillStyle = 'rgba(0,0,0,1)';
-    } else {
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = charState.drawColor;
-    }
-    ctx.fill();
-  };
-
-  const moveDraw = (e) => {
-    if (!drawing || !lastPt) return;
-    e.preventDefault();
-    const pt = getPos(e);
+  const drawSegment = (p1, p2) => {
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -729,17 +723,65 @@ function setupDrawCanvas() {
       ctx.lineWidth = charState.drawSize;
     }
     ctx.beginPath();
-    ctx.moveTo(lastPt.x, lastPt.y);
-    ctx.lineTo(pt.x, pt.y);
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p2.x, p2.y);
     ctx.stroke();
     ctx.restore();
+  };
+
+  const startDraw = (e) => {
+    e.preventDefault();
+    drawing = true;
+    preStrokeSnapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const pt = getPos(e);
     lastPt = pt;
+    rawStroke = [pt];
+    charState.hasDrawnStrokes = true;
+    drawSegment(pt, pt);
+    if (charState.mirrorMode) {
+      const mp = { x: canvas.width - pt.x, y: pt.y };
+      drawSegment(mp, mp);
+    }
+  };
+
+  const moveDraw = (e) => {
+    if (!drawing || !lastPt) return;
+    e.preventDefault();
+    const pt = getPos(e);
+    // Light live stabilization while drawing
+    const smoothPt = {
+      x: lastPt.x * 0.35 + pt.x * 0.65,
+      y: lastPt.y * 0.35 + pt.y * 0.65,
+    };
+    rawStroke.push(smoothPt);
+    drawSegment(lastPt, smoothPt);
+    if (charState.mirrorMode) {
+      drawSegment(
+        { x: canvas.width - lastPt.x, y: lastPt.y },
+        { x: canvas.width - smoothPt.x, y: smoothPt.y }
+      );
+    }
+    lastPt = smoothPt;
   };
 
   const endDraw = () => {
     if (!drawing) return;
     drawing = false;
     lastPt = null;
+
+    if (charState.autoCorrect && charState.drawTool === 'brush' && rawStroke.length >= 2 && preStrokeSnapshot) {
+      // Restore pre-stroke state and render the auto-corrected clean shape!
+      ctx.putImageData(preStrokeSnapshot, 0, 0);
+      const shape = recognizeAndCorrectStroke(rawStroke);
+      drawCorrectedShape(ctx, shape, charState.drawColor, charState.drawSize, false);
+      if (charState.mirrorMode) {
+        const mirrored = mirrorShapeHorizontally(shape, canvas.width / 2);
+        drawCorrectedShape(ctx, mirrored, charState.drawColor, charState.drawSize, false);
+      }
+    }
+
+    rawStroke = [];
+    preStrokeSnapshot = null;
     saveDrawSnapshot();
   };
 
@@ -763,6 +805,22 @@ function setupDrawCanvas() {
     charState.drawTool = 'eraser';
     document.getElementById('draw-tool-eraser')?.classList.add('active');
     document.getElementById('draw-tool-brush')?.classList.remove('active');
+  });
+
+  document.getElementById('draw-toggle-autocorrect')?.addEventListener('click', (e) => {
+    sounds.playPop();
+    charState.autoCorrect = !charState.autoCorrect;
+    e.currentTarget.classList.toggle('active', charState.autoCorrect);
+    showToast(charState.autoCorrect ? 'Auto-Corregir activado' : 'Dibujo libre sin autocorrección', 'info');
+  });
+
+  document.getElementById('draw-toggle-mirror')?.addEventListener('click', (e) => {
+    sounds.playPop();
+    charState.mirrorMode = !charState.mirrorMode;
+    e.currentTarget.classList.toggle('active', charState.mirrorMode);
+    const line = document.getElementById('draw-mirror-line');
+    if (line) line.style.opacity = charState.mirrorMode ? '0.45' : '0';
+    showToast(charState.mirrorMode ? 'Modo Espejo activado' : 'Modo Espejo desactivado', 'info');
   });
 
   document.getElementById('draw-toggle-guide')?.addEventListener('click', (e) => {
@@ -820,13 +878,13 @@ function saveCurrentChar() {
       showToast('¡Primero dibujá algo en el cuadro blanco! ✏️', 'info');
       return null;
     }
-    const dataUrl = canvas.toDataURL('image/png');
+    const dataUrl = exportDrawingWithStickerHalo(canvas);
     return backpack.saveCharacter({
       type: 'drawing',
       name: charName,
       role: charState.role,
       drawingDataUrl: dataUrl,
-      face: '🎨',
+      iconId: 'brush',
     });
   }
 

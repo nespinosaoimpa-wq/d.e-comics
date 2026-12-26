@@ -13,6 +13,7 @@ globalThis.localStorage = {
 import { backpack } from '../src/services/character-backpack.js';
 import { getDefaultPose, getPresetPoses, getClosestJoint, moveJoint, renderSkeleton } from '../src/services/skeletal-rig.js';
 import { scalePose, renderCharacterOnPanel } from '../src/services/character-renderer.js';
+import { recognizeAndCorrectStroke, mirrorShapeHorizontally } from '../src/services/smart-draw.js';
 
 function createMockCtx() {
   const calls = [];
@@ -141,4 +142,29 @@ test('renderCharacterOnPanel supports both rigged and hand-drawn characters', ()
   });
   assert.ok(ctx2.calls.some(c => c.prop === 'drawImage'), 'Hand-drawn character should call drawImage');
   assert.ok(ctx2.calls.some(c => c.prop === 'scale'), 'Flipped hand-drawn character should call scale(-1, 1)');
+});
+
+test('smart-draw auto-corrects shaky lines, wobbly circles, and mirrors symmetrically', () => {
+  // 1. Wobbly line -> snaps to crisp straight line
+  const shakyLine = [];
+  for (let i = 0; i <= 10; i++) {
+    shakyLine.push({ x: 50 + i * 15, y: 100 + (i % 2 === 0 ? 3 : -3) });
+  }
+  const correctedLine = recognizeAndCorrectStroke(shakyLine);
+  assert.equal(correctedLine.kind, 'line');
+
+  // 2. Wobbly circle -> snaps to clean ellipse/circle
+  const shakyCircle = [];
+  for (let i = 0; i <= 24; i++) {
+    const ang = (Math.PI * 2 * i) / 24;
+    const jitter = (i % 2 === 0 ? 4 : -4);
+    shakyCircle.push({ x: 200 + Math.cos(ang) * (50 + jitter), y: 150 + Math.sin(ang) * (50 - jitter) });
+  }
+  const correctedCircle = recognizeAndCorrectStroke(shakyCircle);
+  assert.equal(correctedCircle.kind, 'ellipse');
+
+  // 3. Symmetry mirror around x = 240
+  const mirrored = mirrorShapeHorizontally(correctedCircle, 240);
+  assert.equal(mirrored.kind, 'ellipse');
+  assert.ok(Math.abs(mirrored.cx - (480 - correctedCircle.cx)) < 0.001);
 });
