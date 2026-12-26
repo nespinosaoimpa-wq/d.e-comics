@@ -25,24 +25,24 @@ export function renderHub(navigate) {
   main.innerHTML = `
     <div class="page-container" style="display:flex;flex-direction:column;gap:24px;max-width:1060px">
 
-      <!-- Modern Luminous Hero -->
+      <!-- Marvel Studios Inspired Hero -->
       <section class="hub-welcome animate-slide-up">
-        <div style="z-index:1;max-width:580px">
-          <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:#fff;color:var(--primary);font-family:var(--font-display);font-weight:700;font-size:0.82rem;box-shadow:var(--shadow-xs);margin-bottom:12px">
-            ${svgIcon('sparkle', 16)} Tu Estudio de Historietas
+        <div style="z-index:1;max-width:600px">
+          <div style="display:inline-flex;align-items:center;gap:6px;padding:5px 14px;background:#facc15;color:#0f172a;font-family:var(--font-display);font-weight:700;font-size:0.8rem;letter-spacing:0.08em;text-transform:uppercase;clip-path:polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);margin-bottom:14px">
+            ${svgIcon('bolt', 15)} UNIVERSO CHISPA · EDICIÓN Nº 1
           </div>
-          <h1 class="text-display" style="color:var(--on-surface);margin-bottom:10px;font-size:clamp(1.9rem,4vw,2.7rem)">
-            Imaginá, creá y contá tu propia historia
+          <h1 class="text-display" style="color:#ffffff;margin-bottom:10px;font-size:clamp(2rem,4.2vw,2.9rem)">
+            CREÁ TU PROPIO UNIVERSO DE HÉROES
           </h1>
-          <p class="text-body-lg" style="color:var(--on-surface-variant);font-weight:500">
-            Primero inventá o dibujá tus personajes con capas y poderes. Después armá tu historieta con diálogos y guardala como foto.
+          <p class="text-body-lg" style="color:rgba(255,255,255,0.88);font-weight:500">
+            Inventá o dibujá tus superhéroes y villanos con capas, espadas y poderes. Después armá tu propia historieta y guardala como portada de colección.
           </p>
         </div>
-        <div aria-hidden="true" style="display:flex;gap:12px;flex-shrink:0">
-          <div style="width:76px;height:76px;border-radius:24px;background:var(--grad-brand);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-glow-primary);transform:rotate(-6deg)">
-            ${svgIcon('hero', 38)}
+        <div aria-hidden="true" style="display:flex;gap:12px;flex-shrink:0;z-index:1">
+          <div style="width:78px;height:78px;border-radius:18px;background:rgba(255,255,255,0.14);border:2px solid rgba(250,204,21,0.7);color:#facc15;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px rgba(0,0,0,0.35);transform:rotate(-6deg)">
+            ${svgIcon('shield', 38)}
           </div>
-          <div style="width:76px;height:76px;border-radius:24px;background:var(--grad-mint);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-glow-mint);transform:rotate(6deg);margin-top:16px">
+          <div style="width:78px;height:78px;border-radius:18px;background:rgba(255,255,255,0.14);border:2px solid rgba(0,216,255,0.7);color:#00d8ff;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px rgba(0,0,0,0.35);transform:rotate(6deg);margin-top:16px">
             ${svgIcon('comic', 38)}
           </div>
         </div>

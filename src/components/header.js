@@ -14,10 +14,8 @@ export function renderHeader(activePage, navigate) {
 
   header.innerHTML = `
     <a class="header-logo squishy" id="logo-btn" href="#hub" aria-label="Ir al Inicio">
-      <span class="header-logo-badge">
-        <span class="material-symbols-outlined icon-filled" style="font-size:22px">auto_fix_high</span>
-      </span>
-      <span class="header-logo-text">Chispa Creativa</span>
+      <span class="marvel-brand-box">CHISPA</span>
+      <span class="marvel-brand-sub">COMICS</span>
     </a>
 
     <nav class="header-nav" aria-label="Navegación principal">

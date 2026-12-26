@@ -19,12 +19,12 @@ import { svgIcon, iconBadge, getCharAvatarIcon } from '../components/icons.js';
 const STORAGE_KEY = 'chispa_comic_editor_v2';
 const MAX_HISTORY = 25;
 
-/* ---- Simple Kid-Friendly Themes ---- */
+/* ---- Heroic Marvel-Inspired Themes ---- */
 const COMIC_THEMES = [
-  { id: 'shonen_color', label: 'Súper Colorido', inkColor: '#0f172a', pageBg: '#ffffff', borderWidth: 4, headerBg: '#4f46e5', headerText: 'MI HISTORIETA' },
-  { id: 'shojo_soft', label: 'Mágico Pastel', inkColor: '#6d28d9', pageBg: '#fff8fc', borderWidth: 4, headerBg: '#ec4899', headerText: 'HISTORIA MÁGICA' },
+  { id: 'marvel_action', label: 'Marvel Action Rojo', inkColor: '#0f172a', pageBg: '#ffffff', borderWidth: 4, headerBg: '#e62429', headerText: 'CHISPA COMICS' },
+  { id: 'stark_blue', label: 'Stark Tech Azul', inkColor: '#0f172a', pageBg: '#ffffff', borderWidth: 4, headerBg: '#0284c7', headerText: 'AVENGERS EDITION' },
   { id: 'bw_classic', label: 'Manga Blanco y Negro', inkColor: '#0f172a', pageBg: '#ffffff', borderWidth: 5, headerBg: '#0f172a', headerText: 'MANGA CLÁSICO' },
-  { id: 'cyberpunk_neon', label: 'Futuro Neón', inkColor: '#06b6d4', pageBg: '#0f172a', borderWidth: 4, headerBg: '#312e81', headerText: 'AVENTURA NEÓN' },
+  { id: 'spider_verse', label: 'Spider-Verse Neón', inkColor: '#00d8ff', pageBg: '#0f172a', borderWidth: 4, headerBg: '#7c3aed', headerText: 'MULTIVERSO' },
 ];
 
 /* ---- Simple Layouts ---- */
@@ -334,7 +334,7 @@ export function renderEditor(navigate) {
             </div>
           </div>
 
-          <div style="color:var(--on-surface-variant);font-size:0.78rem;font-family:var(--font-body);font-weight:600;text-align:center">
+          <div style="color:#94a3b8;font-size:0.78rem;font-family:var(--font-body);font-weight:600;text-align:center">
             Tocá un cuadro para editarlo · Arrastrá los globos, palabras y objetos donde quieras
           </div>
         </div>

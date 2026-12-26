@@ -1,17 +1,17 @@
 /* ============================================
-   CHISPA CREATIVA — Modern Creative Studio UI
-   Fresh, luminous, playful & tactile (2026 Edition)
+   CHISPA COMICS — Marvel Studios / Spider-Verse UI
+   Heroic Crimson, Stark Cyan, Collector's Edition Polish
    ============================================ */
 
 :root {
-  /* Modern Playful Studio Palette */
-  --primary: #4f46e5;
-  --primary-hover: #4338ca;
+  /* Marvel Heroic Palette */
+  --primary: #e62429;
+  --primary-hover: #c8191e;
   --on-primary: #ffffff;
-  --primary-container: #eef2ff;
-  --on-primary-container: #3730a3;
-  --primary-fixed: #e0e7ff;
-  --primary-fixed-dim: #c7d2fe;
+  --primary-container: #fee2e2;
+  --on-primary-container: #991b1b;
+  --primary-fixed: #fecaca;
+  --primary-fixed-dim: #fca5a5;
 
   --secondary: #0284c7;
   --on-secondary: #ffffff;
@@ -19,24 +19,24 @@
   --on-secondary-container: #0369a1;
   --secondary-fixed: #bae6fd;
 
-  --tertiary: #db2777;
+  --tertiary: #7c3aed;
   --on-tertiary: #ffffff;
-  --tertiary-container: #fce7f3;
-  --on-tertiary-container: #9d174d;
+  --tertiary-container: #ede9fe;
+  --on-tertiary-container: #5b21b6;
 
-  /* Clean Surfaces */
-  --background: #f5f7ff;
-  --on-background: #0f172a;
+  /* Cinematic Dark Canvas + Crisp White Studio Cards */
+  --background: #0b0e17;
+  --on-background: #f8fafc;
   --surface: #ffffff;
-  --surface-dim: #e2e8f0;
+  --surface-dim: #1e293b;
   --surface-container-lowest: #ffffff;
   --surface-container-low: #f8fafc;
   --surface-container: #f1f5f9;
-  --surface-container-high: #e8eef7;
-  --surface-container-highest: #dce4f2;
+  --surface-container-high: #e2e8f0;
+  --surface-container-highest: #cbd5e1;
   --on-surface: #0f172a;
   --on-surface-variant: #475569;
-  --outline: #94a3b8;
+  --outline: #64748b;
   --outline-variant: #e2e8f0;
 
   --error: #dc2626;
@@ -46,33 +46,33 @@
   --amber: #f59e0b;
   --amber-container: #fef3c7;
 
-  /* Gradients */
-  --grad-brand: linear-gradient(135deg, #6366f1 0%, #8b5cf6 52%, #ec4899 100%);
-  --grad-sky: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
-  --grad-mint: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
-  --grad-sunset: linear-gradient(135deg, #f59e0b 0%, #f97316 55%, #ec4899 100%);
-  --grad-violet: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+  /* Heroic Gradients */
+  --grad-brand: linear-gradient(135deg, #e62429 0%, #b91c1c 100%);
+  --grad-sky: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%);
+  --grad-mint: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+  --grad-violet: linear-gradient(135deg, #7c3aed 0%, #db2777 100%);
+  --grad-gold: linear-gradient(135deg, #facc15 0%, #f59e0b 100%);
 
   /* Shadows */
-  --shadow-xs: 0 2px 6px rgba(15, 23, 42, 0.05);
-  --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.09);
-  --shadow-lg: 0 22px 54px rgba(15, 23, 42, 0.14);
-  --shadow-glow-primary: 0 10px 26px rgba(99, 102, 241, 0.28);
-  --shadow-glow-mint: 0 10px 26px rgba(16, 185, 129, 0.26);
-  --shadow-glow-sky: 0 10px 26px rgba(14, 165, 233, 0.26);
+  --shadow-xs: 0 2px 6px rgba(2, 6, 23, 0.10);
+  --shadow-sm: 0 6px 18px rgba(2, 6, 23, 0.16);
+  --shadow-md: 0 14px 36px rgba(2, 6, 23, 0.28);
+  --shadow-lg: 0 24px 60px rgba(2, 6, 23, 0.45);
+  --shadow-glow-primary: 0 10px 26px rgba(230, 36, 41, 0.38);
+  --shadow-glow-mint: 0 10px 26px rgba(16, 185, 129, 0.32);
+  --shadow-glow-sky: 0 10px 26px rgba(2, 132, 199, 0.34);
 
   /* Typography */
-  --font-display: 'Fredoka', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: 'Oswald', 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-comic: 'Bangers', 'Fredoka', cursive, sans-serif;
+  --font-comic: 'Bangers', 'Oswald', cursive, sans-serif;
 
   /* Radii */
-  --radius-sm: 0.625rem;
-  --radius: 1rem;
-  --radius-md: 1.25rem;
-  --radius-lg: 1.75rem;
-  --radius-xl: 2.25rem;
+  --radius-sm: 0.5rem;
+  --radius: 0.875rem;
+  --radius-md: 1.125rem;
+  --radius-lg: 1.5rem;
+  --radius-xl: 1.85rem;
   --radius-full: 9999px;
 
   /* Motion */
@@ -91,14 +91,15 @@ body {
   font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.5;
-  color: var(--on-background);
+  color: var(--on-surface);
   min-height: 100dvh;
   overflow-x: hidden;
   background-color: var(--background);
   background-image:
-    radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.12) 0%, transparent 38%),
-    radial-gradient(circle at 88% 14%, rgba(236, 72, 153, 0.10) 0%, transparent 36%),
-    radial-gradient(circle at 50% 96%, rgba(14, 165, 233, 0.10) 0%, transparent 42%);
+    radial-gradient(circle at 12% 8%, rgba(230, 36, 41, 0.22) 0%, transparent 40%),
+    radial-gradient(circle at 88% 12%, rgba(0, 216, 255, 0.14) 0%, transparent 38%),
+    radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 22px 22px;
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
@@ -107,30 +108,42 @@ body {
 .text-display {
   font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1.08;
 }
 .text-headline {
   font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1.15;
 }
 .text-title {
   font-family: var(--font-display);
-  font-weight: 600;
-  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1.2;
 }
 .text-body-lg {
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   line-height: 1.55;
 }
 .text-body {
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   line-height: 1.5;
 }
 
-/* --- Tactile Modern Interactions --- */
+/* Contrast fix for page headers directly on the dark Marvel studio canvas */
+.kid-page > div:first-child h1 {
+  color: #ffffff !important;
+}
+.kid-page > div:first-child p {
+  color: #cbd5e1 !important;
+}
+
+/* --- Tactile Heroic Interactions --- */
 .squishy {
   transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), filter var(--transition-fast);
   will-change: transform;
@@ -143,20 +156,22 @@ body {
 }
 button:disabled {
   cursor: not-allowed;
-  opacity: 0.48;
+  opacity: 0.45;
 }
 
-/* --- Modern Pill Buttons --- */
+/* --- Marvel Chamfered & Heroic Buttons --- */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   padding: 11px 22px;
-  border-radius: var(--radius-full);
+  border-radius: 10px;
   font-family: var(--font-display);
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   cursor: pointer;
   border: 1.5px solid transparent;
   white-space: nowrap;
@@ -166,46 +181,51 @@ button:disabled {
 .btn-primary {
   background: var(--grad-brand);
   color: #ffffff;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  border-radius: 0;
   box-shadow: var(--shadow-glow-primary);
 }
 .btn-primary:hover:not(:disabled) {
-  filter: brightness(1.06);
-  box-shadow: 0 14px 30px rgba(99, 102, 241, 0.34);
+  filter: brightness(1.1);
 }
 
 .btn-secondary {
   background: var(--grad-sky);
   color: #ffffff;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  border-radius: 0;
   box-shadow: var(--shadow-glow-sky);
 }
 .btn-secondary:hover:not(:disabled) {
-  filter: brightness(1.06);
+  filter: brightness(1.08);
 }
 
 .btn-tertiary {
   background: var(--grad-violet);
   color: #ffffff;
-  box-shadow: 0 10px 24px rgba(219, 39, 119, 0.25);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  border-radius: 0;
 }
 
 .btn-lime {
   background: var(--grad-mint);
   color: #ffffff;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  border-radius: 0;
   box-shadow: var(--shadow-glow-mint);
 }
 .btn-lime:hover:not(:disabled) {
-  filter: brightness(1.05);
+  filter: brightness(1.08);
 }
 
 .btn-surface {
   background: #ffffff;
   color: var(--on-surface);
   border-color: var(--outline-variant);
-  box-shadow: var(--shadow-xs);
 }
 .btn-surface:hover:not(:disabled) {
-  background: var(--surface-container-low);
-  border-color: #cbd5e1;
+  background: #f8fafc;
+  border-color: #94a3b8;
 }
 
 .btn-danger {
@@ -218,35 +238,36 @@ button:disabled {
 }
 
 .btn-icon {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border-radius: 50%;
 }
 
 .btn-lg {
-  padding: 14px 28px;
-  font-size: 1.08rem;
+  padding: 13px 26px;
+  font-size: 1.05rem;
 }
 .btn-sm {
-  padding: 8px 15px;
-  font-size: 0.84rem;
+  padding: 8px 14px;
+  font-size: 0.82rem;
 }
 
-/* --- Floating Glass Header --- */
+/* --- Marvel Studios Dark Cinematic Header --- */
 #app-header {
   position: fixed;
   top: 0; left: 0; right: 0;
   z-index: 50;
-  height: 70px;
+  height: 68px;
   padding: 0 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+  background: rgba(11, 14, 23, 0.9);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 2px solid #e62429;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
 }
 
 .header-logo {
@@ -255,34 +276,37 @@ button:disabled {
   gap: 10px;
   text-decoration: none;
 }
-.header-logo-badge {
-  width: 40px;
-  height: 40px;
-  border-radius: 14px;
-  background: var(--grad-brand);
-  color: #ffffff;
-  display: flex;
+.marvel-brand-box {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  box-shadow: var(--shadow-glow-primary);
-}
-.header-logo-text {
+  gap: 6px;
+  background: #e62429;
+  color: #ffffff;
+  padding: 5px 14px;
   font-family: var(--font-display);
-  font-size: 1.3rem;
+  font-size: 1.35rem;
   font-weight: 700;
-  background: var(--grad-brand);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+  box-shadow: 0 4px 16px rgba(230, 36, 41, 0.45);
+}
+.marvel-brand-sub {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #f8fafc;
+  text-transform: uppercase;
 }
 
 .header-nav {
   display: none;
   gap: 6px;
-  background: rgba(241, 245, 249, 0.9);
-  padding: 5px;
-  border-radius: var(--radius-full);
-  border: 1px solid rgba(15, 23, 42, 0.06);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 @media (min-width: 768px) {
   .header-nav { display: flex; }
@@ -295,34 +319,46 @@ button:disabled {
   cursor: pointer;
   border: none;
   background: transparent;
-  color: var(--on-surface-variant);
+  color: #cbd5e1;
   font-size: 0.88rem;
   font-family: var(--font-display);
   font-weight: 600;
-  padding: 8px 18px;
-  border-radius: var(--radius-full);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 7px 18px;
+  border-radius: 8px;
 }
 .header-nav-item:hover {
-  color: var(--on-surface);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
 }
 .header-nav-item.active {
-  background: #ffffff;
-  color: var(--primary);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  background: #e62429;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(230, 36, 41, 0.4);
+}
+
+#app-header .btn-icon {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+#app-header .btn-icon:hover {
+  background: rgba(255, 255, 255, 0.16);
 }
 
 /* --- Mobile Floating Bottom Dock --- */
 #app-nav {
   position: fixed;
   bottom: 12px;
-  left: 16px;
-  right: 16px;
+  left: 14px;
+  right: 14px;
   z-index: 50;
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  border-radius: var(--radius-full);
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
   box-shadow: var(--shadow-lg);
   display: flex;
   justify-content: space-around;
@@ -339,17 +375,19 @@ button:disabled {
   gap: 2px;
   border: none;
   background: transparent;
-  color: var(--on-surface-variant);
+  color: #94a3b8;
   font-size: 0.72rem;
   font-family: var(--font-display);
   font-weight: 600;
-  padding: 8px 16px;
-  border-radius: var(--radius-full);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 7px 16px;
+  border-radius: 12px;
   cursor: pointer;
 }
 .nav-item.active {
-  background: var(--primary-container);
-  color: var(--primary);
+  background: #e62429;
+  color: #ffffff;
 }
 
 #app-main {
@@ -367,32 +405,45 @@ button:disabled {
   padding: 20px;
 }
 @media (min-width: 768px) {
-  .page-container { padding: 28px 32px; }
+  .page-container { padding: 26px 32px; }
 }
 
-/* --- Modern Glass / Bento Cards --- */
+/* --- Crisp Studio Cards --- */
 .studio-card {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(15, 23, 42, 0.07);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  box-shadow: var(--shadow-md);
+  color: var(--on-surface);
 }
 
+/* --- Marvel Hero Banner --- */
 .hub-welcome {
-  background: linear-gradient(135deg, rgba(255,255,255,0.92) 0%, rgba(238,242,255,0.88) 55%, rgba(252,231,243,0.82) 100%);
-  border: 1px solid rgba(99, 102, 241, 0.14);
-  border-radius: var(--radius-xl);
+  background:
+    linear-gradient(125deg, rgba(17, 24, 39, 0.96) 0%, rgba(127, 29, 29, 0.92) 60%, rgba(230, 36, 41, 0.9) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 6px solid #facc15;
+  border-radius: 20px;
   padding: 32px 36px;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
   position: relative;
   overflow: hidden;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 20px;
+  color: #ffffff;
+}
+.hub-welcome::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+  background-size: 14px 14px;
+  pointer-events: none;
 }
 
+/* --- Marvel Chamfered Hero Step Cards --- */
 .hub-step-card {
   position: relative;
   overflow: hidden;
@@ -402,23 +453,23 @@ button:disabled {
   justify-content: space-between;
   gap: 14px;
   padding: 28px;
-  border-radius: var(--radius-xl);
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
+  border: none;
   cursor: pointer;
   text-align: left;
-  min-height: 230px;
+  min-height: 235px;
   color: #ffffff;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
 }
 .hub-step-card:hover {
   transform: translateY(-6px) !important;
-  box-shadow: var(--shadow-lg);
+  filter: brightness(1.06);
 }
 .hub-step-card--chars {
-  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 52%, #ec4899 100%);
+  background: linear-gradient(135deg, #e62429 0%, #991b1b 65%, #1e1b4b 100%);
 }
 .hub-step-card--comics {
-  background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
+  background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 62%, #0f172a 100%);
 }
 
 .hub-step-pill {
@@ -426,27 +477,27 @@ button:disabled {
   align-items: center;
   gap: 6px;
   padding: 5px 14px;
-  border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(8px);
+  background: #facc15;
+  color: #0f172a;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 0.78rem;
-  letter-spacing: 0.04em;
-  color: #ffffff;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
 }
 
 .hub-step-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.22);
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.16);
   backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2.2rem;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 /* --- Mascot Widget ("Chispi") --- */
@@ -467,17 +518,16 @@ button:disabled {
 
 .mascot-speech-bubble {
   pointer-events: auto;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  border-radius: 18px;
+  background: #ffffff;
+  border: 2px solid #e62429;
+  border-radius: 16px;
   padding: 12px 14px;
   max-width: 280px;
   font-family: var(--font-body);
   font-weight: 600;
   font-size: 0.84rem;
   color: var(--on-surface);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -511,11 +561,10 @@ button:disabled {
   height: 52px;
   border-radius: 50%;
   background: var(--grad-brand);
-  border: 3px solid #ffffff;
+  border: 3px solid #facc15;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.55rem;
   cursor: pointer;
   position: relative;
   box-shadow: var(--shadow-glow-primary);
@@ -527,27 +576,29 @@ button:disabled {
   right: -2px;
   width: 20px;
   height: 20px;
-  background: #10b981;
-  color: #ffffff;
-  border: 2px solid #ffffff;
+  background: #facc15;
+  color: #0f172a;
+  border: 2px solid #0b0e17;
   border-radius: 50%;
-  font-size: 0.65rem;
+  font-size: 0.68rem;
   font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* --- Modern Pill Tags --- */
+/* --- Modern Heroic Tags --- */
 .tag {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 7px 13px;
-  border-radius: var(--radius-full);
+  border-radius: 10px;
   font-family: var(--font-display);
   font-size: 0.8rem;
   font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
   border: 1.5px solid var(--outline-variant);
   background: #ffffff;
   color: var(--on-surface);
@@ -556,33 +607,34 @@ button:disabled {
   box-shadow: var(--shadow-xs);
 }
 .tag:hover:not(:disabled) {
-  border-color: #c7d2fe;
-  background: #f8faff;
+  border-color: #e62429;
+  color: #e62429;
 }
 .tag.active {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: #e62429;
+  border-color: #e62429;
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+  box-shadow: 0 4px 12px rgba(230, 36, 41, 0.3);
 }
 
 /* --- Kid-Friendly Tactile Studio Controls --- */
 .kid-mode-switch {
   display: inline-flex;
   gap: 6px;
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(12px);
   padding: 5px;
-  border-radius: var(--radius-full);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: var(--shadow-sm);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   flex-wrap: wrap;
 }
 
 .kid-section-label {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 0.92rem;
+  font-size: 0.94rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--on-surface);
   margin-bottom: 10px;
 }
@@ -598,28 +650,28 @@ button:disabled {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 6px;
   padding: 12px 8px;
   background: #ffffff;
   border: 1.5px solid var(--outline-variant);
-  border-radius: 16px;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 0.8rem;
+  border-radius: 14px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.78rem;
   color: var(--on-surface);
   cursor: pointer;
   text-align: center;
   box-shadow: var(--shadow-xs);
 }
 .kid-card:hover {
-  border-color: #a5b4fc;
-  background: #fafbff;
+  border-color: #e62429;
+  background: #fff5f5;
 }
 .kid-card.selected {
-  background: var(--primary-container);
-  border-color: var(--primary);
-  color: var(--on-primary-container);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+  background: #fee2e2;
+  border-color: #e62429;
+  color: #991b1b;
+  box-shadow: 0 0 0 3px rgba(230, 36, 41, 0.18);
 }
 
 .kid-color-dot {
@@ -628,7 +680,7 @@ button:disabled {
   border-radius: 50%;
   border: 3px solid #ffffff;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
   transition: transform 0.15s var(--ease-spring), box-shadow 0.15s ease;
 }
 .kid-color-dot:hover {
@@ -636,12 +688,12 @@ button:disabled {
 }
 .kid-color-dot.active {
   transform: scale(1.16);
-  box-shadow: 0 0 0 3px var(--primary), 0 4px 12px rgba(79, 70, 229, 0.3);
+  box-shadow: 0 0 0 3px #e62429, 0 4px 12px rgba(230, 36, 41, 0.35);
 }
 
 .studio-dot-grid {
   background-color: #ffffff;
-  background-image: radial-gradient(rgba(99, 102, 241, 0.14) 1.2px, transparent 1.2px);
+  background-image: radial-gradient(rgba(15, 23, 42, 0.11) 1.2px, transparent 1.2px);
   background-size: 18px 18px;
 }
 
@@ -661,11 +713,11 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   padding: 10px 16px;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(19, 24, 38, 0.92);
   backdrop-filter: blur(16px);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  border-radius: 20px;
-  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
   flex-wrap: wrap;
   gap: 10px;
 }
@@ -681,11 +733,11 @@ button:disabled {
   flex: 1;
   overflow-y: auto;
   padding: 18px;
-  border-radius: 24px;
-  background-color: #eef2ff;
-  background-image: radial-gradient(rgba(79, 70, 229, 0.12) 1.2px, transparent 1.2px);
+  border-radius: 20px;
+  background-color: #131826;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1.2px, transparent 1.2px);
   background-size: 20px 20px;
-  border: 1px solid rgba(99, 102, 241, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -694,11 +746,10 @@ button:disabled {
 
 .editor-panel {
   width: 368px;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  border-radius: 24px;
-  box-shadow: var(--shadow-sm);
+  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  box-shadow: var(--shadow-md);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -708,13 +759,13 @@ button:disabled {
 .manga-page {
   background: #ffffff;
   position: relative;
-  border-radius: 16px;
+  border-radius: 14px;
   box-shadow: var(--shadow-lg);
 }
 
 .vignette {
   background: #0f172a;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 3px solid #0f172a;
   position: relative;
   overflow: hidden;
@@ -726,11 +777,11 @@ button:disabled {
 }
 .vignette.manga-heavy {
   border: 3.5px solid #0f172a;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
 }
 .vignette.selected {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.3), 0 10px 24px rgba(79, 70, 229, 0.18);
+  border-color: #e62429;
+  box-shadow: 0 0 0 4px rgba(230, 36, 41, 0.35), 0 10px 24px rgba(230, 36, 41, 0.22);
 }
 
 .vignette-fx-layer {
@@ -744,9 +795,9 @@ button:disabled {
 .manga-bubble {
   position: absolute;
   padding: 10px 15px;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.98rem;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 0.94rem;
   color: #0f172a;
   z-index: 5;
   max-width: 220px;
@@ -760,7 +811,7 @@ button:disabled {
   background: #ffffff;
   border: 2.5px solid #0f172a;
   border-radius: 20px;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
 }
 .manga-bubble--speech::after {
   content: '';
@@ -801,26 +852,29 @@ button:disabled {
 }
 
 .manga-bubble--shout {
-  background: #fffbeb;
+  background: #fef08a;
   border: 3px solid #0f172a;
-  border-radius: 14px;
+  border-radius: 10px;
   padding: 12px 16px;
   font-family: var(--font-comic);
-  font-size: 1.25rem;
+  font-size: 1.28rem;
   letter-spacing: 0.8px;
   text-transform: uppercase;
   box-shadow: 3px 4px 0 #0f172a;
 }
 
 .manga-bubble--narration {
-  background: rgba(15, 23, 42, 0.9);
-  color: #ffffff;
-  border-radius: 10px;
-  padding: 9px 14px;
-  font-family: var(--font-body);
-  font-size: 0.86rem;
-  font-weight: 600;
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.3);
+  background: #facc15;
+  color: #0f172a;
+  border: 2.5px solid #0f172a;
+  border-radius: 4px;
+  padding: 8px 13px;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 #0f172a;
 }
 
 /* --- Comic Action Words (SFX) --- */
@@ -849,20 +903,23 @@ button:disabled {
 .manga-sfx--energy {
   font-size: 3.2rem;
   -webkit-text-stroke: 3px #0f172a;
-  text-shadow: 0 0 18px rgba(0, 229, 255, 0.85), 4px 4px 0 #0f172a;
-  color: #00e5ff;
+  text-shadow: 0 0 18px rgba(0, 216, 255, 0.85), 4px 4px 0 #0f172a;
+  color: #00d8ff;
   letter-spacing: 4px;
 }
 
 /* --- Editor Panel Sections --- */
 .manga-section-title {
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 700;
   font-family: var(--font-display);
-  color: var(--on-primary-container);
-  background: var(--primary-container);
-  padding: 9px 13px;
-  border-radius: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: #0f172a;
+  border-left: 4px solid #e62429;
+  padding: 9px 12px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -877,7 +934,7 @@ button:disabled {
 .manga-option-card {
   padding: 8px;
   background: #ffffff;
-  border-radius: 14px;
+  border-radius: 12px;
   border: 1.5px solid var(--outline-variant);
   display: flex;
   flex-direction: column;
@@ -885,25 +942,25 @@ button:disabled {
   gap: 5px;
   cursor: pointer;
   text-align: center;
-  font-family: var(--font-display);
-  font-weight: 600;
+  font-family: var(--font-body);
+  font-weight: 700;
   font-size: 0.78rem;
   color: var(--on-surface);
   box-shadow: var(--shadow-xs);
 }
 .manga-option-card:hover {
-  border-color: #a5b4fc;
+  border-color: #e62429;
 }
 .manga-option-card.active {
-  border-color: var(--primary);
-  background: var(--primary-container);
-  color: var(--on-primary-container);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+  border-color: #e62429;
+  background: #fee2e2;
+  color: #991b1b;
+  box-shadow: 0 0 0 3px rgba(230, 36, 41, 0.16);
 }
 .manga-option-card .manga-preview {
   width: 100%;
   height: 46px;
-  border-radius: 9px;
+  border-radius: 8px;
   overflow: hidden;
 }
 
@@ -919,7 +976,7 @@ button:disabled {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #ef4444;
+  background: #e62429;
   color: #ffffff;
   border: 2px solid #ffffff;
   font-family: var(--font-body);
@@ -931,7 +988,7 @@ button:disabled {
   justify-content: center;
   cursor: pointer;
   opacity: 0;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
   transition: opacity 0.15s ease, transform 0.15s ease;
   -webkit-text-stroke: 0;
   text-shadow: none;
@@ -949,7 +1006,7 @@ button:disabled {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba(2, 6, 23, 0.72);
   backdrop-filter: blur(8px);
   z-index: 200;
   display: flex;
@@ -959,25 +1016,13 @@ button:disabled {
 }
 .modal-box {
   background: #ffffff;
-  border-radius: 26px;
+  border-radius: 20px;
+  border-top: 5px solid #e62429;
   padding: 28px;
   max-width: 420px;
   width: 100%;
-  border: 1px solid rgba(15, 23, 42, 0.08);
   box-shadow: var(--shadow-lg);
 }
-
-/* --- Animations --- */
-@keyframes bounce-in {
-  0% { transform: scale(0.92); opacity: 0; }
-  100% { transform: scale(1); opacity: 1; }
-}
-@keyframes slide-up {
-  from { transform: translateY(12px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-.animate-bounce-in { animation: bounce-in 0.34s var(--ease-spring) forwards; }
-.animate-slide-up { animation: slide-up 0.32s var(--ease-spring) forwards; }
 
 /* --- Vector SVG Icon Helpers --- */
 .ui-svg {
@@ -989,10 +1034,22 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 14px;
+  border-radius: 12px;
   flex-shrink: 0;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
+
+/* --- Animations --- */
+@keyframes bounce-in {
+  0% { transform: scale(0.94); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes slide-up {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.animate-bounce-in { animation: bounce-in 0.32s var(--ease-spring) forwards; }
+.animate-slide-up { animation: slide-up 0.32s var(--ease-spring) forwards; }
 
 /* --- Scrollbar Styles --- */
 .editor-panel-content::-webkit-scrollbar,
